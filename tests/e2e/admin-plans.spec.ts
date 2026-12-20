@@ -2,6 +2,11 @@ import { test, expect } from './fixtures/auth'
 
 const PLAN_NAMES = ['Старт', 'Просунутий', 'Про']
 
+// These tests change real plan rows (and put them back). The only Supabase
+// project is production, so they run only when explicitly allowed.
+const allowDbWrites = process.env.E2E_ALLOW_DB_WRITES === '1'
+const writesSkipReason = 'Set E2E_ALLOW_DB_WRITES=1 to run tests that edit plans'
+
 test.describe('Адмінка: Плани', () => {
   test('Таблиця планів відображається', async ({ adminPage }) => {
     await adminPage.goto('/admin/plans')
@@ -10,6 +15,7 @@ test.describe('Адмінка: Плани', () => {
     }
   })
   test('Редагування ціни плану', async ({ adminPage }) => {
+    test.skip(!allowDbWrites, writesSkipReason)
     await adminPage.goto('/admin/plans')
     const editRow = adminPage.locator('tr', { hasText: 'Просунутий' }).first()
     await editRow.locator('button', { hasText: 'edit plan' }).click({ force: true })
@@ -29,6 +35,7 @@ test.describe('Адмінка: Плани', () => {
   })
 
   test('Редагування лімітів', async ({ adminPage }) => {
+    test.skip(!allowDbWrites, writesSkipReason)
     await adminPage.goto('/admin/plans')
     const limitsRow = adminPage.locator('tr', { hasText: 'Просунутий' }).first()
     await limitsRow.locator('button', { hasText: 'limits' }).click({ force: true })
