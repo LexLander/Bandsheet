@@ -5,7 +5,8 @@ const PLAN_NAMES = ['Старт', 'Просунутий', 'Про']
 // These tests change real plan rows (and put them back). The only Supabase
 // project is production, so they run only when explicitly allowed.
 const allowDbWrites = process.env.E2E_ALLOW_DB_WRITES === '1'
-const writesSkipReason = 'Set E2E_ALLOW_DB_WRITES=1 to run tests that edit plans'
+// Declared as skipped up front so the login fixture does not run for them.
+const writeTest = allowDbWrites ? test : test.skip
 
 test.describe('Адмінка: Плани', () => {
   test('Таблиця планів відображається', async ({ adminPage }) => {
@@ -14,8 +15,7 @@ test.describe('Адмінка: Плани', () => {
       await expect(adminPage.getByText(name, { exact: true })).toBeVisible()
     }
   })
-  test('Редагування ціни плану', async ({ adminPage }) => {
-    test.skip(!allowDbWrites, writesSkipReason)
+  writeTest('Редагування ціни плану', async ({ adminPage }) => {
     await adminPage.goto('/admin/plans')
     const editRow = adminPage.locator('tr', { hasText: 'Просунутий' }).first()
     await editRow.locator('button', { hasText: 'edit plan' }).click({ force: true })
@@ -34,8 +34,7 @@ test.describe('Адмінка: Плани', () => {
     await expect(adminPage.getByText('500')).toBeVisible()
   })
 
-  test('Редагування лімітів', async ({ adminPage }) => {
-    test.skip(!allowDbWrites, writesSkipReason)
+  writeTest('Редагування лімітів', async ({ adminPage }) => {
     await adminPage.goto('/admin/plans')
     const limitsRow = adminPage.locator('tr', { hasText: 'Просунутий' }).first()
     await limitsRow.locator('button', { hasText: 'limits' }).click({ force: true })
@@ -54,10 +53,13 @@ test.describe('Адмінка: Плани', () => {
   test('Редагування функцій', async ({ adminPage }) => {
     await adminPage.goto('/admin/plans')
     const featuresRow = adminPage.locator('tr', { hasText: 'Просунутий' }).first()
-    await featuresRow.locator('button', { hasText: 'features' }).click({ force: true })
     const importUrlCheckbox = adminPage.getByLabel('Імпорт з URL')
     const chordPaletteCheckbox = adminPage.getByLabel('Палітра акордів')
-    await expect(importUrlCheckbox).toBeVisible({ timeout: 5000 })
+    // The dev server may still be hydrating the table, so retry until the form opens.
+    await expect(async () => {
+      await featuresRow.getByRole('button', { name: /features/i }).click()
+      await expect(importUrlCheckbox).toBeVisible({ timeout: 2000 })
+    }).toPass({ timeout: 30_000 })
     await expect(importUrlCheckbox).toBeChecked()
     await expect(chordPaletteCheckbox).toBeVisible({ timeout: 5000 })
     await expect(chordPaletteCheckbox).not.toBeChecked()

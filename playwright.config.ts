@@ -9,6 +9,8 @@ export default defineConfig({
   testDir: 'tests/e2e',
   globalSetup: './tests/e2e/global-setup.ts',
   fullyParallel: true,
+  // The dev server compiles pages on first visit, which is slow on CI runners.
+  timeout: process.env.CI ? 90_000 : 30_000,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'line' : 'list',
   use: {
