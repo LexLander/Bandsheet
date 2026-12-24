@@ -2,6 +2,7 @@
 // після локального запису та на події Realtime.
 
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { mediaStorage } from '../media'
 import { SongCoreDb } from '../store/db'
 import { SongCoreRepository } from '../store/repository'
 import { SyncEngine, type PullPage, type SyncTransport } from './engine'
@@ -88,6 +89,7 @@ export function startSongCore(
   return {
     db,
     repository: new SongCoreRepository(db, userId, () => void sync()),
+    media: mediaStorage(supabase),
     sync,
     /** Потребує мережі: рішення приймає сервер. */
     async resolveProposal(proposalId: string, accept: boolean) {

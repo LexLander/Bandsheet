@@ -5,7 +5,7 @@ import SongEditor from '@/components/song/SongEditor'
 import SongProposals from '@/components/song/SongProposals'
 import { useLive, useSongCore, type Membership } from '@/hooks/useSongCore'
 import type { SongCore, SyncStatus } from '@/lib/song-core/sync/client'
-import type { Song, SongVersion } from '@/lib/song-core/model'
+import type { MediaItem, Song, SongVersion } from '@/lib/song-core/model'
 import type { RejectedEntry } from '@/lib/song-core/store/db'
 
 const box = 'w-full rounded border border-black/20 dark:border-white/20 bg-transparent px-2 py-1'
@@ -98,6 +98,7 @@ export default function SongCoreDevClient() {
                 (item.group_id !== null || item.owner_id === userId)
             )}
             canWrite={canWrite}
+            online={status.value !== 'offline'}
             onRemoved={() => setSelected(null)}
           />
           <SongProposals
@@ -211,31 +212,34 @@ function Field({
   )
 }
 
-type SongDetails = { versions: SongVersion[]; notPublished?: RejectedEntry }
-const noDetails: SongDetails = { versions: [] }
+type SongDetails = { versions: SongVersion[]; media: MediaItem[]; notPublished?: RejectedEntry }
+const noDetails: SongDetails = { versions: [], media: [] }
 
 function SongForm({
   core,
   song,
   attachable,
   canWrite,
+  online,
   onRemoved,
 }: {
   core: SongCore
   song: Song
   attachable: Song[]
   canWrite: boolean
+  online: boolean
   onRemoved: () => void
 }) {
   const query = useMemo(
     () =>
       async ({ repository }: SongCore): Promise<SongDetails> => ({
         versions: await repository.listVersions(song.id),
+        media: await repository.listMedia(song.id),
         notPublished: await repository.getPublishRejection(song.id),
       }),
     [song.id]
   )
-  const { versions, notPublished } = useLive(core, query, noDetails)
+  const { versions, media, notPublished } = useLive(core, query, noDetails)
 
   return (
     <div className="space-y-3">
@@ -251,6 +255,7 @@ function SongForm({
         attachable={attachable}
         canWrite={canWrite}
         notPublished={notPublished}
+        media={{ items: media, storage: core.media, sync: core.sync, online }}
       />
       <p className="text-xs">rev: {song.rev === 0 ? 'ще не на сервері' : song.rev}</p>
       <button

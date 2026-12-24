@@ -143,6 +143,48 @@ type TranslationTree = {
     remove: string
     removeConfirm: string
   }
+  songMedia: {
+    title: string
+    empty: string
+    add: string
+    suggest: string
+    save: string
+    edit: string
+    cancel: string
+    remove: string
+    removeConfirm: string
+    open: string
+    kind: string
+    name: string
+    link: string
+    folder: string
+    file: string
+    version: string
+    allVersions: string
+    key: string
+    tempo: string
+    asSong: string
+    stems: string
+    stemsHint: string
+    megabytes: string
+    uploading: string
+    needsNetwork: string
+    otherKey: string
+    otherTempo: string
+    badLink: string
+    needSource: string
+    badKey: string
+    badTempo: string
+    file_type: string
+    file_size: string
+    file_empty: string
+    reference: string
+    audio: string
+    video: string
+    multitrack: string
+    sheet: string
+    click: string
+  }
   songView: {
     key: string
     tempo: string
@@ -686,6 +728,48 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       saveInKey: 'Зберегти новою версією в {key}',
       remove: 'Видалити версію',
       removeConfirm: 'Видалити цю версію?',
+    },
+    songMedia: {
+      title: 'Медіа',
+      empty: 'Файлів і посилань ще немає',
+      add: 'Додати медіа',
+      suggest: 'Запропонувати',
+      save: 'Зберегти',
+      edit: 'Змінити',
+      cancel: 'Скасувати',
+      remove: 'Видалити',
+      removeConfirm: 'Видалити «{title}»?',
+      open: 'Відкрити',
+      kind: 'Тип',
+      name: 'Назва',
+      link: 'Посилання',
+      folder: 'Посилання або шлях до теки',
+      file: 'Файл',
+      version: 'Версія',
+      allVersions: 'для всіх версій',
+      key: 'Тональність файлу',
+      tempo: 'Темп файлу',
+      asSong: 'як у пісні',
+      stems: 'Стеми',
+      stemsHint: 'ударні, бас, клік, підказки',
+      megabytes: 'МБ',
+      uploading: 'Завантаження…',
+      needsNetwork: 'потрібна мережа',
+      otherKey: 'Файл у тональності {file}, а пісня в {song}',
+      otherTempo: 'Темп файлу {file}, а пісні {song}',
+      badLink: 'Вкажіть посилання, що починається з https://',
+      needSource: 'Виберіть файл або вкажіть посилання, що починається з https://',
+      badKey: 'Вкажіть тональність, наприклад D або F#m',
+      badTempo: 'Вкажіть темп від 20 до 300',
+      file_type: 'Такий файл не підходить для цього типу',
+      file_size: 'Файл більший за 50 МБ',
+      file_empty: 'Файл порожній',
+      reference: 'Референс',
+      audio: 'Аудіо',
+      video: 'Відео',
+      multitrack: 'Мультитрек',
+      sheet: 'Ноти та схеми',
+      click: 'Клік і сигнали',
     },
     songView: {
       key: 'Тональність',
@@ -1234,6 +1318,48 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       remove: 'Удалить версию',
       removeConfirm: 'Удалить эту версию?',
     },
+    songMedia: {
+      title: 'Медиа',
+      empty: 'Файлов и ссылок ещё нет',
+      add: 'Добавить медиа',
+      suggest: 'Предложить',
+      save: 'Сохранить',
+      edit: 'Изменить',
+      cancel: 'Отмена',
+      remove: 'Удалить',
+      removeConfirm: 'Удалить «{title}»?',
+      open: 'Открыть',
+      kind: 'Тип',
+      name: 'Название',
+      link: 'Ссылка',
+      folder: 'Ссылка или путь к папке',
+      file: 'Файл',
+      version: 'Версия',
+      allVersions: 'для всех версий',
+      key: 'Тональность файла',
+      tempo: 'Темп файла',
+      asSong: 'как у песни',
+      stems: 'Стемы',
+      stemsHint: 'ударные, бас, клик, подсказки',
+      megabytes: 'МБ',
+      uploading: 'Загрузка…',
+      needsNetwork: 'нужна сеть',
+      otherKey: 'Файл в тональности {file}, а песня в {song}',
+      otherTempo: 'Темп файла {file}, а песни {song}',
+      badLink: 'Укажите ссылку, которая начинается с https://',
+      needSource: 'Выберите файл или укажите ссылку, которая начинается с https://',
+      badKey: 'Укажите тональность, например D или F#m',
+      badTempo: 'Укажите темп от 20 до 300',
+      file_type: 'Такой файл не подходит для этого типа',
+      file_size: 'Файл больше 50 МБ',
+      file_empty: 'Файл пустой',
+      reference: 'Референс',
+      audio: 'Аудио',
+      video: 'Видео',
+      multitrack: 'Мультитрек',
+      sheet: 'Ноты и схемы',
+      click: 'Клик и сигналы',
+    },
     songView: {
       key: 'Тональность',
       tempo: 'Темп',
@@ -1781,6 +1907,48 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       saveInKey: 'Save as a new version in {key}',
       remove: 'Delete version',
       removeConfirm: 'Delete this version?',
+    },
+    songMedia: {
+      title: 'Media',
+      empty: 'No files or links yet',
+      add: 'Add media',
+      suggest: 'Suggest',
+      save: 'Save',
+      edit: 'Edit',
+      cancel: 'Cancel',
+      remove: 'Delete',
+      removeConfirm: 'Delete “{title}”?',
+      open: 'Open',
+      kind: 'Type',
+      name: 'Title',
+      link: 'Link',
+      folder: 'Link or folder path',
+      file: 'File',
+      version: 'Version',
+      allVersions: 'for all versions',
+      key: 'Key of the file',
+      tempo: 'Tempo of the file',
+      asSong: 'same as the song',
+      stems: 'Stems',
+      stemsHint: 'drums, bass, click, cues',
+      megabytes: 'MB',
+      uploading: 'Uploading…',
+      needsNetwork: 'network required',
+      otherKey: 'The file is in {file}, the song is in {song}',
+      otherTempo: 'The file tempo is {file}, the song tempo is {song}',
+      badLink: 'Enter a link that starts with https://',
+      needSource: 'Choose a file or enter a link that starts with https://',
+      badKey: 'Enter a key, for example D or F#m',
+      badTempo: 'Enter a tempo from 20 to 300',
+      file_type: 'This file does not fit the chosen type',
+      file_size: 'The file is larger than 50 MB',
+      file_empty: 'The file is empty',
+      reference: 'Reference',
+      audio: 'Audio',
+      video: 'Video',
+      multitrack: 'Multitrack',
+      sheet: 'Sheet music and charts',
+      click: 'Click and cues',
     },
     songView: {
       key: 'Key',

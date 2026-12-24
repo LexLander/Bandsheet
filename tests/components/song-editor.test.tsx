@@ -55,6 +55,7 @@ function setup() {
       versions={[original, translation]}
       attachable={[]}
       canWrite
+      media={{ items: [], storage: {} as never, sync: vi.fn(), online: true }}
     />
   )
   return { ...repository, user: userEvent.setup() }

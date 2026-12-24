@@ -84,7 +84,22 @@ describe('attachSong', () => {
     const target = await add('Світло', 'D', 'uk')
     const other = await add('Light', 'C', 'en')
 
+    const [version] = await repository.listVersions(other.id)
+    const media = { song_id: other.id, kind: 'reference' as const, title: 'Запис' }
+    await repository.create('media_item', {
+      ...media,
+      version_id: version.id,
+      source: { type: 'link', url: 'https://youtu.be/x' },
+    })
+    await repository.create('media_item', {
+      ...media,
+      source: { type: 'upload', storageKey: `${other.id}/x.mp3`, sizeBytes: 1 },
+    })
+
     const id = await attachSong(repository, target, other)
+    expect(await repository.listMedia(target.id)).toEqual([
+      expect.objectContaining({ title: 'Запис', version_id: id, key: 'C' }),
+    ])
     const versions = await repository.listVersions(target.id)
     expect(versions).toHaveLength(2)
     expect(versions.find((version) => version.id === id)).toMatchObject({

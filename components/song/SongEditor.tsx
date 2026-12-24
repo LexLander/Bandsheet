@@ -12,6 +12,7 @@ import {
   useVersionName,
   VersionFields,
 } from '@/components/song/SongVersionPanel'
+import SongMedia, { type SongMediaProps } from '@/components/song/SongMedia'
 import SongView from '@/components/song/SongView'
 import type { Song, SongVersion } from '@/lib/song-core/model'
 import type { RejectedEntry } from '@/lib/song-core/store/db'
@@ -33,6 +34,7 @@ type Props = {
   attachable: Song[]
   canWrite: boolean
   notPublished?: RejectedEntry
+  media: Omit<SongMediaProps, 'repository'>
 }
 
 /** Редактор пісні: шапка, вкладки версій, текст і живий перегляд. */
@@ -43,12 +45,13 @@ export default function SongEditor({
   attachable,
   canWrite,
   notPublished,
+  media,
 }: Props) {
-  const text = useLanguage().t.songVersions
+  const { songVersions: text, songMedia: mediaText } = useLanguage().t
   const nameOf = useVersionName()
   const editor = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useState<string | null>(null)
-  const [panel, setPanel] = useState<'new' | 'attach' | null>(null)
+  const [panel, setPanel] = useState<'new' | 'attach' | 'media' | null>(null)
 
   const original = originalOf(versions)
   const current = versions.find((version) => version.id === selected) ?? original
@@ -120,7 +123,25 @@ export default function SongEditor({
             {text.attachSong}
           </button>
         ) : null}
+        <button
+          type="button"
+          className={button}
+          aria-expanded={panel === 'media'}
+          onClick={() => setPanel(panel === 'media' ? null : 'media')}
+        >
+          {mediaText.title} ({media.items.length})
+        </button>
       </div>
+      {panel === 'media' ? (
+        <SongMedia
+          {...media}
+          repository={repository}
+          song={song}
+          versions={versions}
+          version={current}
+          canWrite={canWrite}
+        />
+      ) : null}
       {panel === 'new' && current ? (
         <NewVersionForm
           key={current.id}

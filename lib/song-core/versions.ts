@@ -63,15 +63,16 @@ export function missingSections(
 
 /**
  * Приєднує іншу пісню: її версії копіюються сюди, а сама вона переходить в архів.
+ * Копіюються і медіапосилання; завантажені файли лишаються в архівній пісні.
  * Нічого не видаляється, тому сетлисти з приєднаною піснею працюють далі.
  */
 export async function attachSong(
-  repository: Pick<SongCoreRepository, 'create' | 'update' | 'listVersions'>,
+  repository: Pick<SongCoreRepository, 'create' | 'update' | 'listVersions' | 'listMedia'>,
   target: Song,
   source: Song
 ): Promise<string | undefined> {
   const original = originalOf(await repository.listVersions(target.id))
-  let first: string | undefined
+  const copies = new Map<string, string>()
   for (const version of await repository.listVersions(source.id)) {
     const translated = !!original && original.language !== version.language
     const copy = copyVersion(source, version, {
@@ -85,8 +86,24 @@ export async function attachSong(
       song_id: target.id,
       key: version.key ?? source.original_key,
     })
-    first ??= id
+    copies.set(version.id, id)
   }
-  if (first) await repository.update('song', source.id, { status: 'archived' })
+  const [first] = copies.values()
+  if (!first) return undefined
+
+  for (const item of await repository.listMedia(source.id)) {
+    if (item.source.type !== 'link') continue
+    await repository.create('media_item', {
+      song_id: target.id,
+      version_id: (item.version_id && copies.get(item.version_id)) ?? null,
+      kind: item.kind,
+      title: item.title,
+      source: item.source,
+      key: item.key ?? source.original_key,
+      tempo_bpm: item.tempo_bpm ?? source.tempo_bpm,
+      stems: item.stems,
+    })
+  }
+  await repository.update('song', source.id, { status: 'archived' })
   return first
 }
