@@ -55,6 +55,8 @@ create policy "Invite visible to invited user"
   using (invited_user_id = auth.uid());
 
 -- 3) Create SECURITY DEFINER function to accept invitation atomically
+-- Інший тип результату, ніж у 011: без drop міграції не застосовуються на чисту базу.
+drop function if exists public.accept_invitation(text, uuid);
 create or replace function public.accept_invitation(p_token text, p_user_id uuid)
 returns table(group_id uuid) language plpgsql security definer as $$
 begin
