@@ -1,5 +1,7 @@
 import type { PGlite } from '@electric-sql/pglite'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { planVersionBackfill } from '@/lib/song-core/chordpro/backfill'
+import type { SongVersion } from '@/lib/song-core/model'
 import { createTestDb, groupA, users } from './db'
 
 type Report = {
@@ -119,6 +121,24 @@ describe('legacy import', () => {
       '50000000-0000-0000-0000-000000000003',
     ])
     expect(await legacySnapshot()).toEqual(before)
+  })
+
+  it('fills sections of imported songs once', async () => {
+    const plan = async () => {
+      const { rows } = await db.query<SongVersion>('select * from song_versions order by id')
+      return rows.map((row) => ({ id: row.id, ...planVersionBackfill(row) }))
+    }
+    // Версія без тексту вже відповідає своїм порожнім секціям.
+    const updates = (await plan()).filter((item) => item.update)
+    expect(updates).toHaveLength(5)
+    for (const { id, update } of updates) {
+      await db.query('update song_versions set sections = $1, arrangement = $2 where id = $3', [
+        JSON.stringify(update!.sections),
+        update!.arrangement,
+        id,
+      ])
+    }
+    expect((await plan()).filter((item) => item.update)).toEqual([])
   })
 
   it('picks up only songs added later and keeps edits of imported ones', async () => {

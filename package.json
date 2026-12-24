@@ -12,6 +12,7 @@
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "audit:i18n": "npx --yes tsx scripts/i18n-bootstrap-audit.ts",
+    "song-core:sections": "npx --yes tsx scripts/song-core-derive-sections.ts",
     "smoke:i18n": "vitest run tests/api/i18n.route.test.ts",
     "smoke:invite": "vitest run tests/public/invite.actions.test.ts",
     "smoke:library": "vitest run tests/api/library.route.test.ts tests/api/library.id.route.test.ts",
