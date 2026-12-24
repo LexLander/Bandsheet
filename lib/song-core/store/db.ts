@@ -12,6 +12,7 @@ import type {
   SongVersion,
 } from '../model'
 import { applyPending, type Operation, type Row } from '../sync/operations'
+import type { Issue } from '../validate'
 
 export type SyncedEntity = EntityType | 'edit_proposal'
 
@@ -21,7 +22,11 @@ export type OutboxEntry = Operation & {
   sent: 0 | 1
 }
 
-export type RejectedEntry = Operation & { error: string }
+export type RejectedEntry = Operation & {
+  error: string
+  /** Правку застосовано, але пісня стала чернеткою: ось причини. */
+  issues?: Issue[]
+}
 
 type ServerRow = { entity: SyncedEntity; id: string; row: Row; generation: number }
 
@@ -54,7 +59,7 @@ export class SongCoreDb extends Dexie {
   /** Рядки точно такими, якими їх віддав сервер; таблиці вище = вони + outbox. */
   server_rows!: Table<ServerRow, [string, string]>
   outbox!: Table<OutboxEntry, number>
-  /** Правки, які сервер відхилив: щоб вони не зникали мовчки. */
+  /** Правки, які сервер відхилив або застосував без публікації: щоб це не минуло мовчки. */
   rejected!: Table<RejectedEntry, string>
   sync_state!: Table<SyncState, string>
 

@@ -104,7 +104,7 @@ export class SyncEngine {
         }
       }
     }
-    if (result.status === 'rejected') {
+    if (result.status === 'rejected' || result.issues) {
       const { op_id, base_rev, fields, author_id, created_at } = entry
       await this.db.rejected.put({
         op_id,
@@ -114,7 +114,8 @@ export class SyncEngine {
         fields,
         author_id,
         created_at,
-        error: result.error ?? 'rejected',
+        error: result.error ?? (result.issues ? 'not_published' : 'rejected'),
+        ...(result.issues ? { issues: result.issues } : {}),
       })
     }
     await this.db.refreshRow(entity, id)

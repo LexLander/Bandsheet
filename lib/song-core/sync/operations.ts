@@ -3,6 +3,7 @@
 // (core_merge_operation у міграції 028), однаково для всіх клієнтів.
 
 import type { EntityType, ProposalPatch } from '../model'
+import type { Issue } from '../validate'
 
 export type Row = Record<string, unknown> & { id: string }
 
@@ -22,6 +23,8 @@ export type PushResult = {
   status: 'applied' | 'partial' | 'proposed' | 'rejected'
   proposal_id?: string
   error?: string
+  /** Чому пісня лишилася чернеткою, хоча правка мала б залишити чи зробити її опублікованою. */
+  issues?: Issue[]
   row?: Row
 }
 
@@ -101,17 +104,29 @@ export function applyPending(server: Row | undefined, pending: Operation[]): Row
 
 const PUSH_ORDER: EntityType[] = ['song', 'song_version', 'media_item', 'setlist', 'setlist_item']
 
+/** Публікація наявного запису (не його створення). */
+export const isPublish = (operation: Pick<Operation, 'entity' | 'fields'>) =>
+  operation.entity === 'song' &&
+  operation.fields.status?.value === 'published' &&
+  !('created_at' in operation.fields)
+
 /**
  * Одна пачка для sync_push: щонайбільше одна (найстаріша) операція на запис,
  * батьківські записи раніше за дочірні. Решта піде наступною пачкою з оновленим base_rev.
+ * Публікація чекає на раніші правки версій: сервер перевіряє пісню разом із її текстом.
  */
 export function selectBatch<T extends Operation>(queue: T[], limit = 100): T[] {
   const oldest = new Map<string, T>()
+  const waiting = new Set<T>()
+  let versionsAhead = false
   for (const operation of queue) {
     const key = `${operation.entity}:${operation.entity_id}`
     if (!oldest.has(key)) oldest.set(key, operation)
+    if (operation.entity === 'song_version') versionsAhead = true
+    else if (versionsAhead && isPublish(operation)) waiting.add(operation)
   }
   return [...oldest.values()]
+    .filter((operation) => !waiting.has(operation))
     .sort((a, b) => PUSH_ORDER.indexOf(a.entity) - PUSH_ORDER.indexOf(b.entity))
     .slice(0, limit)
 }

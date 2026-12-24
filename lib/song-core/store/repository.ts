@@ -12,8 +12,9 @@ import type {
   SongVersion,
   SyncFields,
 } from '../model'
-import { combineFields, diffFields, type Row } from '../sync/operations'
-import type { SongCoreDb } from './db'
+import { deriveVersionFields } from '../chordpro'
+import { combineFields, diffFields, isPublish, type Row } from '../sync/operations'
+import type { RejectedEntry, SongCoreDb } from './db'
 
 type EntityMap = {
   song: Song
@@ -135,6 +136,14 @@ export class SongCoreRepository {
     )
   }
 
+  /** Останнє повідомлення сервера про те, чому пісня лишилася чернеткою. */
+  async getPublishRejection(songId: string): Promise<RejectedEntry | undefined> {
+    const entries = await this.db.rejected
+      .filter((entry) => entry.entity_id === songId && !!entry.issues)
+      .sortBy('created_at')
+    return entries.at(-1)
+  }
+
   private async songOf({ entity_type, entity_id, patch }: EditProposal): Promise<string | null> {
     if (entity_type === 'song') return entity_id
     if (entity_type !== 'song_version' && entity_type !== 'media_item') return null
@@ -184,6 +193,24 @@ export class SongCoreRepository {
     return this.change(entity, id, changes, seen)
   }
 
+  /**
+   * Публікує пісню разом з іншими її правками. Без мережі теж працює, але остаточно вирішує
+   * сервер: якщо він знайде помилки, пісня повернеться в чернетки (див. getPublishRejection).
+   */
+  async publish(songId: string, changes: EntityChanges<'song'> = {}, seen?: EntityChanges<'song'>) {
+    // Сервер звіряє порядок виконання із sections, тому вони мають відповідати тексту.
+    for (const version of await this.listVersions(songId)) {
+      const { sections } = deriveVersionFields(version.chordpro)
+      await this.change('song_version', version.id, { sections })
+    }
+    await this.dismissPublishRejection(songId)
+    await this.change('song', songId, { ...changes, status: 'published' }, seen)
+  }
+
+  async dismissPublishRejection(songId: string) {
+    await this.db.rejected.filter((e) => e.entity_id === songId && !!e.issues).delete()
+  }
+
   /** М'яке видалення. */
   remove(entity: EntityType, id: string): Promise<void> {
     return this.change(entity, id, { deleted_at: new Date().toISOString() })
@@ -202,8 +229,10 @@ export class SongCoreRepository {
       if (Object.keys(fields).length === 0) return
 
       const last = (await this.db.pendingFor(entity, id)).at(-1)
-      if (last?.seq !== undefined && !last.sent) {
-        const combined = combineFields(last.fields, fields, last.base_rev === 0)
+      // Публікація — окрема операція після вже зроблених правок тексту.
+      const separate = isPublish({ entity, fields })
+      if (last?.seq !== undefined && !last.sent && !separate) {
+        const combined = combineFields(last.fields, fields, 'created_at' in last.fields)
         if (Object.keys(combined).length === 0) await this.db.outbox.delete(last.seq)
         else await this.db.outbox.update(last.seq, { fields: combined })
       } else {

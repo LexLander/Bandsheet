@@ -35,7 +35,8 @@ describe('song core RLS', () => {
   afterAll(() => db?.close())
 
   describe('reading', () => {
-    const published = ['Holy', 'Вторая', 'Кадош', 'Перша']
+    // «Вторая» без тональності й темпу: міграція 029 зробила її чернеткою.
+    const published = ['Holy', 'Кадош', 'Перша']
 
     it('shows published public songs to everyone, group songs only to the group', async () => {
       expect((await titles(null)).sort()).toEqual(published)
@@ -68,9 +69,10 @@ describe('song core RLS', () => {
     it('shows drafts and deleted public songs to the owner only', async () => {
       await as(
         users.outsider,
-        `insert into songs (owner_id, title, visibility, status, deleted_at)
-         values ($1, 'Чернетка', 'public', 'draft', null),
-                ($1, 'Видалена', 'public', 'published', now())`,
+        `insert into songs
+           (owner_id, title, visibility, status, deleted_at, original_key, tempo_bpm, time_signature)
+         values ($1, 'Чернетка', 'public', 'draft', null, null, null, null),
+                ($1, 'Видалена', 'public', 'published', now(), 'D', 72, '4/4')`,
         [users.outsider]
       )
       expect(await titles(users.outsider)).toEqual(expect.arrayContaining(['Чернетка', 'Видалена']))

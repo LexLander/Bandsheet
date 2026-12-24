@@ -191,6 +191,50 @@ describe('sync engine', () => {
     expect(await a.db.outbox.count()).toBe(0)
   })
 
+  it('publishes a song made offline only after its text has arrived', async () => {
+    const a = device(users.leaderA)
+    a.network.online = false
+    const id = await a.repo.create('song', { title: 'Офлайн', original_key: 'D', tempo_bpm: 72 })
+    await a.repo.create('song_version', { song_id: id, language: 'uk', chordpro: '[D]Слова' })
+    await a.repo.publish(id, { time_signature: '4/4' })
+    expect(await a.repo.get('song', id)).toMatchObject({ status: 'published' })
+
+    a.network.online = true
+    await a.sync()
+    expect(await a.repo.get('song', id)).toMatchObject({ status: 'published', rev: 2 })
+    expect(await a.repo.getPublishRejection(id)).toBeUndefined()
+    const [version] = await a.repo.listVersions(id)
+    expect(version.sections).toHaveLength(1)
+    expect(await a.db.outbox.count()).toBe(0)
+  })
+
+  it('returns a song published offline to drafts with the reason from the server', async () => {
+    const a = device(users.leaderA)
+    const b = device(users.deputyA)
+    const { songId } = await sharedSong(a)
+    await a.repo.update('song', songId, { time_signature: '4/4' })
+    await a.sync()
+    await b.sync()
+
+    a.network.online = false
+    await a.repo.publish(songId)
+    await b.repo.update('song', songId, { tempo_bpm: null })
+    await b.sync()
+    a.network.online = true
+    await a.sync()
+
+    expect(await a.repo.get('song', songId)).toMatchObject({ status: 'draft', tempo_bpm: null })
+    expect(await a.repo.getPublishRejection(songId)).toMatchObject({
+      error: 'not_published',
+      issues: [{ code: 'missing_tempo' }],
+    })
+
+    await a.repo.publish(songId, { tempo_bpm: 80 })
+    await a.sync()
+    expect(await a.repo.get('song', songId)).toMatchObject({ status: 'published', tempo_bpm: 80 })
+    expect(await a.repo.getPublishRejection(songId)).toBeUndefined()
+  })
+
   it('forgets songs that stopped being visible, but not unsent local work', async () => {
     const [leader, member] = [device(users.leaderA), device(users.memberA)]
     member.network.pageSize = 3

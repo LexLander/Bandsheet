@@ -80,6 +80,11 @@ function parseKey(key: string): { tonic: string; minor: boolean } | null {
   }
 }
 
+/** Допустимий запис тональності: C, F#, Bb, Am, F#m… */
+export function isValidKey(key: string): boolean {
+  return parseKey(key) !== null
+}
+
 function requireKey(key: string) {
   const parsed = parseKey(key)
   if (!parsed) throw new Error(`Invalid key: ${key}`)
