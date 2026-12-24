@@ -62,6 +62,52 @@ type TranslationTree = {
     noDate: string
     noVenue: string
   }
+  songEditor: {
+    key: string
+    tempo: string
+    timeSignature: string
+    capo: string
+    required: string
+    capoHint: string
+    publish: string
+    saveChanges: string
+    saveDraft: string
+    suggest: string
+    statusDraft: string
+    statusPublished: string
+    statusArchived: string
+    errors: string
+    warnings: string
+    notPublished: string
+    dismiss: string
+    missing_key: string
+    missing_tempo: string
+    missing_time_signature: string
+    unknown_chord: string
+    empty_section: string
+    arrangement_missing_section: string
+    empty_body: string
+  }
+  songView: {
+    key: string
+    tempo: string
+    timeSignature: string
+    capo: string
+    chordShapes: string
+    semitoneDown: string
+    semitoneUp: string
+    textSmaller: string
+    textLarger: string
+    previousSection: string
+    nextSection: string
+    next: string
+    verse: string
+    chorus: string
+    bridge: string
+    intro: string
+    interlude: string
+    outro: string
+  }
   songProposals: {
     title: string
     empty: string
@@ -503,6 +549,52 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       key: 'Тональність',
       noDate: 'Дата не вказана',
       noVenue: 'Місце не вказано',
+    },
+    songEditor: {
+      key: 'Тональність',
+      tempo: 'Темп',
+      timeSignature: 'Розмір',
+      capo: 'Каподастр',
+      required: "обов'язково",
+      capoHint: 'вкажіть лад, 0 — без каподастра',
+      publish: 'Опублікувати',
+      saveChanges: 'Зберегти зміни',
+      saveDraft: 'Зберегти чернетку',
+      suggest: 'Запропонувати правку',
+      statusDraft: 'Чернетка',
+      statusPublished: 'Опубліковано',
+      statusArchived: 'В архіві',
+      errors: 'Щоб опублікувати, виправте',
+      warnings: 'Варто перевірити',
+      notPublished: 'Сервер залишив пісню чернеткою',
+      dismiss: 'Зрозуміло',
+      missing_key: 'Вкажіть тональність, наприклад D або F#m',
+      missing_tempo: 'Вкажіть темп від 20 до 300',
+      missing_time_signature: 'Вкажіть розмір, наприклад 4/4',
+      unknown_chord: 'Невідомий акорд',
+      empty_section: 'Порожня секція',
+      arrangement_missing_section: 'У порядку виконання є секція, якої немає в тексті',
+      empty_body: 'Додайте текст пісні',
+    },
+    songView: {
+      key: 'Тональність',
+      tempo: 'Темп',
+      timeSignature: 'Розмір',
+      capo: 'Каподастр',
+      chordShapes: 'аплікатура',
+      semitoneDown: 'На півтон нижче',
+      semitoneUp: 'На півтон вище',
+      textSmaller: 'Менший текст',
+      textLarger: 'Більший текст',
+      previousSection: 'Попередня секція',
+      nextSection: 'Наступна секція',
+      next: 'Далі',
+      verse: 'Куплет',
+      chorus: 'Приспів',
+      bridge: 'Бридж',
+      intro: 'Вступ',
+      interlude: 'Програш',
+      outro: 'Кінцівка',
     },
     songProposals: {
       title: 'Запропоновані правки',
@@ -949,6 +1041,52 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       noDate: 'Дата не указана',
       noVenue: 'Место не указано',
     },
+    songEditor: {
+      key: 'Тональность',
+      tempo: 'Темп',
+      timeSignature: 'Размер',
+      capo: 'Каподастр',
+      required: 'обязательно',
+      capoHint: 'укажите лад, 0 — без каподастра',
+      publish: 'Опубликовать',
+      saveChanges: 'Сохранить изменения',
+      saveDraft: 'Сохранить черновик',
+      suggest: 'Предложить правку',
+      statusDraft: 'Черновик',
+      statusPublished: 'Опубликовано',
+      statusArchived: 'В архиве',
+      errors: 'Чтобы опубликовать, исправьте',
+      warnings: 'Стоит проверить',
+      notPublished: 'Сервер оставил песню черновиком',
+      dismiss: 'Понятно',
+      missing_key: 'Укажите тональность, например D или F#m',
+      missing_tempo: 'Укажите темп от 20 до 300',
+      missing_time_signature: 'Укажите размер, например 4/4',
+      unknown_chord: 'Неизвестный аккорд',
+      empty_section: 'Пустая секция',
+      arrangement_missing_section: 'В порядке исполнения есть секция, которой нет в тексте',
+      empty_body: 'Добавьте текст песни',
+    },
+    songView: {
+      key: 'Тональность',
+      tempo: 'Темп',
+      timeSignature: 'Размер',
+      capo: 'Каподастр',
+      chordShapes: 'аппликатура',
+      semitoneDown: 'На полтона ниже',
+      semitoneUp: 'На полтона выше',
+      textSmaller: 'Мельче текст',
+      textLarger: 'Крупнее текст',
+      previousSection: 'Предыдущая секция',
+      nextSection: 'Следующая секция',
+      next: 'Далее',
+      verse: 'Куплет',
+      chorus: 'Припев',
+      bridge: 'Бридж',
+      intro: 'Вступление',
+      interlude: 'Проигрыш',
+      outro: 'Концовка',
+    },
     songProposals: {
       title: 'Предложенные правки',
       empty: 'Нет правок, ожидающих решения',
@@ -1394,6 +1532,52 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       key: 'Key',
       noDate: 'Date not set',
       noVenue: 'Venue not set',
+    },
+    songEditor: {
+      key: 'Key',
+      tempo: 'Tempo',
+      timeSignature: 'Time signature',
+      capo: 'Capo',
+      required: 'required',
+      capoHint: 'enter the fret, 0 for no capo',
+      publish: 'Publish',
+      saveChanges: 'Save changes',
+      saveDraft: 'Save draft',
+      suggest: 'Suggest edit',
+      statusDraft: 'Draft',
+      statusPublished: 'Published',
+      statusArchived: 'Archived',
+      errors: 'Fix before publishing',
+      warnings: 'Worth checking',
+      notPublished: 'The server kept the song as a draft',
+      dismiss: 'Got it',
+      missing_key: 'Enter a key, for example D or F#m',
+      missing_tempo: 'Enter a tempo from 20 to 300',
+      missing_time_signature: 'Enter a time signature, for example 4/4',
+      unknown_chord: 'Unknown chord',
+      empty_section: 'Empty section',
+      arrangement_missing_section: 'The arrangement has a section missing from the text',
+      empty_body: 'Add the song text',
+    },
+    songView: {
+      key: 'Key',
+      tempo: 'Tempo',
+      timeSignature: 'Time signature',
+      capo: 'Capo',
+      chordShapes: 'shapes',
+      semitoneDown: 'Semitone down',
+      semitoneUp: 'Semitone up',
+      textSmaller: 'Smaller text',
+      textLarger: 'Larger text',
+      previousSection: 'Previous section',
+      nextSection: 'Next section',
+      next: 'Next',
+      verse: 'Verse',
+      chorus: 'Chorus',
+      bridge: 'Bridge',
+      intro: 'Intro',
+      interlude: 'Interlude',
+      outro: 'Outro',
     },
     songProposals: {
       title: 'Suggested edits',

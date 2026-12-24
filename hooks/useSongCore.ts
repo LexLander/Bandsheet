@@ -1,0 +1,61 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { liveQuery } from 'dexie'
+import { startSongCore, type SongCore, type SyncStatus } from '@/lib/song-core/sync/client'
+import { createClient } from '@/lib/supabase/client'
+
+export type Membership = { group_id: string; role: string; groups: { name: string } | null }
+
+/** Ядро пісень для поточного користувача. userId: undefined — ще невідомо, null — без входу. */
+export function useSongCore() {
+  const [supabase] = useState(createClient)
+  const [core, setCore] = useState<SongCore | null>(null)
+  const [userId, setUserId] = useState<string | null>()
+  const [status, setStatus] = useState<{ value: SyncStatus; error?: string }>({ value: 'syncing' })
+  const [groups, setGroups] = useState<Membership[]>([])
+
+  useEffect(() => {
+    let active = true
+    let started: SongCore | null = null
+    void (async () => {
+      // getSession читає збережену сесію і працює без мережі.
+      const { data } = await supabase.auth.getSession()
+      if (!active) return
+      const id = data.session?.user.id ?? null
+      setUserId(id)
+      if (!id) return
+      started = startSongCore(supabase, id, (value, error) => setStatus({ value, error }))
+      setCore(started)
+      const { data: rows } = await supabase
+        .from('group_members')
+        .select('group_id, role, groups(name)')
+        .eq('user_id', id)
+      if (active) setGroups((rows ?? []) as unknown as Membership[])
+    })()
+    return () => {
+      active = false
+      started?.stop()
+    }
+  }, [supabase])
+
+  return { core, userId, status, groups }
+}
+
+/** Результат запиту до локальної копії, що оновлюється разом із нею. */
+export function useLive<T>(
+  core: SongCore | null,
+  query: (core: SongCore) => Promise<T>,
+  initial: T
+): T {
+  const [value, setValue] = useState(initial)
+  useEffect(() => {
+    if (!core) return
+    const subscription = liveQuery(() => query(core)).subscribe({
+      next: setValue,
+      error: (error) => console.error(error),
+    })
+    return () => subscription.unsubscribe()
+  }, [core, query])
+  return value
+}

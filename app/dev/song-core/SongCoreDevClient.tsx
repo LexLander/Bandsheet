@@ -1,13 +1,12 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import { liveQuery } from 'dexie'
+import { useMemo, useRef, useState } from 'react'
+import SongEditorHeader, { type HeaderChanges } from '@/components/song/SongEditorHeader'
 import SongProposals from '@/components/song/SongProposals'
-import { startSongCore, type SongCore, type SyncStatus } from '@/lib/song-core/sync/client'
+import { useLive, useSongCore, type Membership } from '@/hooks/useSongCore'
+import type { SongCore, SyncStatus } from '@/lib/song-core/sync/client'
 import type { Song, SongVersion } from '@/lib/song-core/model'
-import { createClient } from '@/lib/supabase/client'
-
-type Membership = { group_id: string; role: string; groups: { name: string } | null }
+import type { RejectedEntry } from '@/lib/song-core/store/db'
 
 const box = 'w-full rounded border border-black/20 dark:border-white/20 bg-transparent px-2 py-1'
 const button = 'px-3 py-1.5 rounded border disabled:opacity-60'
@@ -19,60 +18,19 @@ const statusText: Record<SyncStatus, string> = {
   error: 'помилка, буде повтор',
 }
 
-/** Результат запиту до локальної копії, що оновлюється разом із нею. */
-function useLive<T>(core: SongCore | null, query: (core: SongCore) => Promise<T>, initial: T): T {
-  const [value, setValue] = useState(initial)
-  useEffect(() => {
-    if (!core) return
-    const subscription = liveQuery(() => query(core)).subscribe({
-      next: setValue,
-      error: (error) => console.error(error),
-    })
-    return () => subscription.unsubscribe()
-  }, [core, query])
-  return value
-}
-
 const readAll = async ({ repository, db }: SongCore) => ({
   songs: await repository.listSongs(),
   proposals: await repository.listPendingProposals(),
   waiting: await db.outbox.count(),
-  rejected: await db.rejected.toArray(),
+  // Відмову в публікації показує шапка самої пісні.
+  rejected: await db.rejected.filter((entry) => !entry.issues).toArray(),
 })
 type Snapshot = Awaited<ReturnType<typeof readAll>>
 const empty: Snapshot = { songs: [], proposals: [], waiting: 0, rejected: [] }
 
 export default function SongCoreDevClient() {
-  const [supabase] = useState(createClient)
-  const [core, setCore] = useState<SongCore | null>(null)
-  const [userId, setUserId] = useState<string | null>()
-  const [status, setStatus] = useState<{ value: SyncStatus; error?: string }>({ value: 'syncing' })
-  const [groups, setGroups] = useState<Membership[]>([])
+  const { core, userId, status, groups } = useSongCore()
   const [selected, setSelected] = useState<string | null>(null)
-
-  useEffect(() => {
-    let active = true
-    let started: SongCore | null = null
-    void (async () => {
-      // getSession читає збережену сесію і працює без мережі.
-      const { data } = await supabase.auth.getSession()
-      if (!active) return
-      const id = data.session?.user.id ?? null
-      setUserId(id)
-      if (!id) return
-      started = startSongCore(supabase, id, (value, error) => setStatus({ value, error }))
-      setCore(started)
-      const { data: rows } = await supabase
-        .from('group_members')
-        .select('group_id, role, groups(name)')
-        .eq('user_id', id)
-      if (active) setGroups((rows ?? []) as unknown as Membership[])
-    })()
-    return () => {
-      active = false
-      started?.stop()
-    }
-  }, [supabase])
 
   const { songs, proposals, waiting, rejected } = useLive(core, readAll, empty)
   const song = songs.find((item) => item.id === selected)
@@ -88,6 +46,9 @@ export default function SongCoreDevClient() {
   // Пропозиції нових пісень і сетлистів не мають рядка у списку пісень.
   const known = new Set(songs.map((item) => item.id))
   const otherProposals = proposals.filter((p) => !p.song_id || !known.has(p.song_id))
+
+  const canWrite =
+    !!song && (song.owner_id === userId || (song.group_id !== null && editorOf.has(song.group_id)))
 
   return (
     <div className="max-w-3xl mx-auto p-6 space-y-6">
@@ -125,12 +86,16 @@ export default function SongCoreDevClient() {
 
       {song ? (
         <>
-          <SongForm key={song.id} core={core} song={song} onRemoved={() => setSelected(null)} />
+          <SongForm
+            key={song.id}
+            core={core}
+            song={song}
+            canWrite={canWrite}
+            onRemoved={() => setSelected(null)}
+          />
           <SongProposals
             proposals={proposals.filter((p) => p.song_id === song.id)}
-            canReview={
-              song.owner_id === userId || (song.group_id !== null && editorOf.has(song.group_id))
-            }
+            canReview={canWrite}
             online={status.value !== 'offline'}
             onResolve={core.resolveProposal}
           />
@@ -242,49 +207,76 @@ function Field({
   )
 }
 
+type SongDetails = { versions: SongVersion[]; notPublished?: RejectedEntry }
+const noDetails: SongDetails = { versions: [] }
+
 function SongForm({
   core,
   song,
+  canWrite,
   onRemoved,
 }: {
   core: SongCore
   song: Song
+  canWrite: boolean
   onRemoved: () => void
 }) {
+  const texts = useRef<HTMLDivElement>(null)
   const query = useMemo(
     () =>
-      ({ repository }: SongCore) =>
-        repository.listVersions(song.id),
+      async ({ repository }: SongCore): Promise<SongDetails> => ({
+        versions: await repository.listVersions(song.id),
+        notPublished: await repository.getPublishRejection(song.id),
+      }),
     [song.id]
   )
-  const versions = useLive<SongVersion[]>(core, query, [])
-  const save = (changes: Parameters<typeof core.repository.update<'song'>>[2]) =>
-    core.repository.update('song', song.id, changes)
+  const { versions, notPublished } = useLive(core, query, noDetails)
+
+  async function save(changes: HeaderChanges, action: 'publish' | 'draft' | 'suggest') {
+    const { repository } = core
+    const original = versions.find((version) => version.kind === 'original') ?? versions[0]
+    if (original) {
+      await repository.update('song_version', original.id, changes.version, changes.seenVersion)
+    }
+    if (action === 'publish') await repository.publish(song.id, changes.song, changes.seenSong)
+    else {
+      const status = action === 'draft' ? { status: 'draft' as const } : {}
+      await repository.update('song', song.id, { ...changes.song, ...status }, changes.seenSong)
+    }
+  }
 
   return (
     <div className="space-y-3">
-      <Field label="Назва" value={song.title} onSave={(title) => save({ title })} />
-      <Field
-        label="Тональність"
-        value={song.original_key ?? ''}
-        onSave={(key) => save({ original_key: key.trim() || null })}
+      <SongEditorHeader
+        song={song}
+        versions={versions}
+        canWrite={canWrite}
+        rejectedIssues={notPublished?.issues}
+        onDismissRejected={() => core.repository.dismissPublishRejection(song.id)}
+        onSave={save}
+        onShowVersion={(id) =>
+          texts.current?.querySelector<HTMLElement>(`[data-version="${id}"] textarea`)?.focus()
+        }
       />
       <Field
-        label="Темп"
-        value={song.tempo_bpm?.toString() ?? ''}
-        onSave={(tempo) => save({ tempo_bpm: Number.parseInt(tempo, 10) || null })}
+        label="Назва"
+        value={song.title}
+        onSave={(title) => core.repository.update('song', song.id, { title })}
       />
-      {versions.map((version) => (
-        <Field
-          key={version.id}
-          label={`ChordPro (${version.language}, ${version.kind})`}
-          multiline
-          value={version.chordpro}
-          onSave={(chordpro, seen) =>
-            core.repository.update('song_version', version.id, { chordpro }, { chordpro: seen })
-          }
-        />
-      ))}
+      <div ref={texts} className="space-y-3">
+        {versions.map((version) => (
+          <div key={version.id} data-version={version.id}>
+            <Field
+              label={`ChordPro (${version.language}, ${version.kind})`}
+              multiline
+              value={version.chordpro}
+              onSave={(chordpro, seen) =>
+                core.repository.update('song_version', version.id, { chordpro }, { chordpro: seen })
+              }
+            />
+          </div>
+        ))}
+      </div>
       <p className="text-xs">rev: {song.rev === 0 ? 'ще не на сервері' : song.rev}</p>
       <button
         type="button"
