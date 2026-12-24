@@ -185,6 +185,54 @@ type TranslationTree = {
     sheet: string
     click: string
   }
+  arrangement: {
+    title: string
+    asText: string
+    add: string
+    earlier: string
+    later: string
+    remove: string
+    missing: string
+  }
+  setlistEditor: {
+    name: string
+    date: string
+    leader: string
+    status: string
+    draft: string
+    ready: string
+    done: string
+    noSongs: string
+    addSong: string
+    searchHint: string
+    notFound: string
+    songMissing: string
+    moveUp: string
+    moveDown: string
+    settings: string
+    remove: string
+    lastTime: string
+    version: string
+    key: string
+    tempo: string
+    asSong: string
+    noKey: string
+    note: string
+    noteHint: string
+    segue: string
+    order: string
+    media: string
+    otherKey: string
+    memberHint: string
+    needsNetwork: string
+    view_edit: string
+    view_rehearsal: string
+    view_print: string
+    print: string
+    copy: string
+    removeSetlist: string
+    removeConfirm: string
+  }
   songView: {
     key: string
     tempo: string
@@ -770,6 +818,54 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       multitrack: 'Мультитрек',
       sheet: 'Ноти та схеми',
       click: 'Клік і сигнали',
+    },
+    arrangement: {
+      title: 'Порядок виконання',
+      asText: 'Як у тексті',
+      add: 'Додати секцію',
+      earlier: 'Раніше',
+      later: 'Пізніше',
+      remove: 'Прибрати',
+      missing: 'У тексті немає секцій',
+    },
+    setlistEditor: {
+      name: 'Назва сетлиста',
+      date: 'Дата й час',
+      leader: 'Ведучий',
+      status: 'Статус',
+      draft: 'Чернетка',
+      ready: 'Готовий',
+      done: 'Минув',
+      noSongs: 'Пісень ще немає',
+      addSong: 'Додати пісню з бібліотеки',
+      searchHint: 'Назва, автор або тег',
+      notFound: 'Нічого не знайдено',
+      songMissing: 'Пісню видалено або вона недоступна',
+      moveUp: 'Вище',
+      moveDown: 'Нижче',
+      settings: 'Налаштування',
+      remove: 'Прибрати зі списку',
+      lastTime: 'Останній раз',
+      version: 'Версія',
+      key: 'Тональність служіння',
+      tempo: 'Темп служіння',
+      asSong: 'Як у пісні',
+      noKey: 'У пісні не вказано тональність',
+      note: 'Нотатка',
+      noteHint: 'наприклад, вступ лише гітара',
+      segue: 'Перехід без паузи',
+      order: 'Порядок секцій',
+      media: 'Медіа',
+      otherKey: 'не в {key}',
+      memberHint: 'Ваші зміни побачить лідер і вирішить, чи приймати їх.',
+      needsNetwork: 'Ім’я завантажиться з мережею',
+      view_edit: 'Редагування',
+      view_rehearsal: 'Репетиція',
+      view_print: 'Друк',
+      print: 'Друкувати',
+      copy: 'Копіювати сетлист',
+      removeSetlist: 'Видалити сетлист',
+      removeConfirm: 'Видалити цей сетлист?',
     },
     songView: {
       key: 'Тональність',
@@ -1360,6 +1456,54 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       sheet: 'Ноты и схемы',
       click: 'Клик и сигналы',
     },
+    arrangement: {
+      title: 'Порядок исполнения',
+      asText: 'Как в тексте',
+      add: 'Добавить секцию',
+      earlier: 'Раньше',
+      later: 'Позже',
+      remove: 'Убрать',
+      missing: 'В тексте нет секций',
+    },
+    setlistEditor: {
+      name: 'Название сетлиста',
+      date: 'Дата и время',
+      leader: 'Ведущий',
+      status: 'Статус',
+      draft: 'Черновик',
+      ready: 'Готов',
+      done: 'Прошёл',
+      noSongs: 'Песен ещё нет',
+      addSong: 'Добавить песню из библиотеки',
+      searchHint: 'Название, автор или тег',
+      notFound: 'Ничего не найдено',
+      songMissing: 'Песня удалена или недоступна',
+      moveUp: 'Выше',
+      moveDown: 'Ниже',
+      settings: 'Настройки',
+      remove: 'Убрать из списка',
+      lastTime: 'Последний раз',
+      version: 'Версия',
+      key: 'Тональность служения',
+      tempo: 'Темп служения',
+      asSong: 'Как в песне',
+      noKey: 'В песне не указана тональность',
+      note: 'Заметка',
+      noteHint: 'например, вступление только гитара',
+      segue: 'Переход без паузы',
+      order: 'Порядок секций',
+      media: 'Медиа',
+      otherKey: 'не в {key}',
+      memberHint: 'Ваши изменения увидит лидер и решит, принимать ли их.',
+      needsNetwork: 'Имя загрузится с сетью',
+      view_edit: 'Редактирование',
+      view_rehearsal: 'Репетиция',
+      view_print: 'Печать',
+      print: 'Печатать',
+      copy: 'Копировать сетлист',
+      removeSetlist: 'Удалить сетлист',
+      removeConfirm: 'Удалить этот сетлист?',
+    },
     songView: {
       key: 'Тональность',
       tempo: 'Темп',
@@ -1949,6 +2093,54 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       multitrack: 'Multitrack',
       sheet: 'Sheet music and charts',
       click: 'Click and cues',
+    },
+    arrangement: {
+      title: 'Playing order',
+      asText: 'As in the text',
+      add: 'Add section',
+      earlier: 'Earlier',
+      later: 'Later',
+      remove: 'Remove',
+      missing: 'Sections missing from the text',
+    },
+    setlistEditor: {
+      name: 'Setlist name',
+      date: 'Date and time',
+      leader: 'Service leader',
+      status: 'Status',
+      draft: 'Draft',
+      ready: 'Ready',
+      done: 'Past',
+      noSongs: 'No songs yet',
+      addSong: 'Add a song from the library',
+      searchHint: 'Title, author or tag',
+      notFound: 'Nothing found',
+      songMissing: 'The song was deleted or is not available',
+      moveUp: 'Move up',
+      moveDown: 'Move down',
+      settings: 'Settings',
+      remove: 'Remove from the list',
+      lastTime: 'Last time',
+      version: 'Version',
+      key: 'Key for this service',
+      tempo: 'Tempo for this service',
+      asSong: 'Same as the song',
+      noKey: 'The song has no key',
+      note: 'Note',
+      noteHint: 'for example, guitar only intro',
+      segue: 'No pause before the next song',
+      order: 'Section order',
+      media: 'Media',
+      otherKey: 'not in {key}',
+      memberHint: 'The leader will see your changes and decide whether to accept them.',
+      needsNetwork: 'The name loads when online',
+      view_edit: 'Edit',
+      view_rehearsal: 'Rehearsal',
+      view_print: 'Print',
+      print: 'Print',
+      copy: 'Copy setlist',
+      removeSetlist: 'Delete setlist',
+      removeConfirm: 'Delete this setlist?',
     },
     songView: {
       key: 'Key',

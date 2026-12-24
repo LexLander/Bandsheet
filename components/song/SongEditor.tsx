@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useLanguage } from '@/components/i18n/LanguageProvider'
+import ArrangementEditor from '@/components/song/ArrangementEditor'
 import SongEditorHeader, { type HeaderChanges } from '@/components/song/SongEditorHeader'
 import {
   AttachSongForm,
@@ -14,6 +15,7 @@ import {
 } from '@/components/song/SongVersionPanel'
 import SongMedia, { type SongMediaProps } from '@/components/song/SongMedia'
 import SongView from '@/components/song/SongView'
+import { deriveVersionFields } from '@/lib/song-core/chordpro'
 import type { Song, SongVersion } from '@/lib/song-core/model'
 import type { RejectedEntry } from '@/lib/song-core/store/db'
 import type { SongCoreRepository } from '@/lib/song-core/store/repository'
@@ -188,7 +190,7 @@ function VersionEditor({
   original: SongVersion
   onCopy: (options: VersionOptions) => Promise<void>
 }) {
-  const text = useLanguage().t.songVersions
+  const { songVersions: text, arrangement: orderText } = useLanguage().t
   const nameOf = useVersionName()
   const [draft, setDraft] = useState<{ text: string; seen: string } | null>(null)
   const [shownKey, setShownKey] = useState<string>()
@@ -197,6 +199,7 @@ function VersionEditor({
 
   const isOriginal = version.id === original.id
   const live = draft ? { ...version, chordpro: draft.text } : version
+  const { sections, arrangement } = deriveVersionFields(live.chordpro)
   const storedKey = versionKey(song, version)
   const toKey = storedKey && shownKey && shownKey !== storedKey ? shownKey : null
   const missing = version.kind === 'translation' ? missingSections(original, live) : []
@@ -236,6 +239,17 @@ function VersionEditor({
           {text.missingSections}: {missing.join(', ')}
         </p>
       ) : null}
+
+      <ArrangementEditor
+        title={orderText.title}
+        sections={sections}
+        value={version.arrangement.length > 0 ? version.arrangement : null}
+        inherited={arrangement}
+        resetLabel={orderText.asText}
+        onChange={(order) =>
+          void repository.update('song_version', version.id, { arrangement: order ?? [] })
+        }
+      />
 
       <div className="grid gap-4 md:grid-cols-2">
         <label className="text-sm">

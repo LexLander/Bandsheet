@@ -9,6 +9,8 @@ type Props = {
   /** Лідер групи або власник пісні; остаточно права перевіряє сервер. */
   canReview: boolean
   online: boolean
+  /** Зрозуміла назва замість id; undefined — показати значення як є. */
+  describe?: (field: string, value: unknown) => string | undefined
   onResolve: (proposalId: string, accept: boolean) => Promise<void>
 }
 
@@ -19,7 +21,13 @@ const show = (value: unknown) =>
       ? value
       : JSON.stringify(value)
 
-export default function SongProposals({ proposals, canReview, online, onResolve }: Props) {
+export default function SongProposals({
+  proposals,
+  canReview,
+  online,
+  describe,
+  onResolve,
+}: Props) {
   const { t } = useLanguage()
   const text = t.songProposals
   const [busy, setBusy] = useState(false)
@@ -66,10 +74,10 @@ export default function SongProposals({ proposals, canReview, online, onResolve 
                 <div key={field}>
                   <dt className="font-mono text-xs">{field}</dt>
                   <dd className="whitespace-pre-wrap break-words">
-                    {text.before}: {show(change.base)}
+                    {text.before}: {describe?.(field, change.base) ?? show(change.base)}
                   </dd>
                   <dd className="whitespace-pre-wrap break-words">
-                    {text.after}: {show(change.value)}
+                    {text.after}: {describe?.(field, change.value) ?? show(change.value)}
                   </dd>
                 </div>
               ))}

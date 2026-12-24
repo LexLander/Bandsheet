@@ -43,7 +43,7 @@ function LanguageSelect({
 }
 
 /** Поле, що записується при виході з нього, якщо значення допустиме. */
-function BlurField({
+export function BlurField({
   label,
   value,
   placeholder,
