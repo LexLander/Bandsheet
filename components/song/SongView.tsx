@@ -13,6 +13,8 @@ export type SongViewProps = {
   mode: 'rehearsal' | 'stage' | 'print'
   /** Тональність показу; за замовчуванням тональність версії. */
   displayKey?: string
+  /** Якщо задано, зсув тональності зберігає батьківський компонент у displayKey. */
+  onDisplayKeyChange?: (key: string) => void
   /** Порядок секцій; за замовчуванням порядок версії. */
   arrangement?: string[]
   capo?: number
@@ -250,9 +252,10 @@ function Print({ song, display, fontScale, showChords }: ModeProps) {
 
 /** Показ версії пісні в трьох режимах. Нічого не зберігає: зсув і розмір живуть на екрані. */
 export default function SongView(props: SongViewProps) {
-  const { song, version, displayKey } = props
+  const { song, version, displayKey, onDisplayKeyChange } = props
+  const startKey = onDisplayKeyChange ? '' : (displayKey ?? '')
   // Нова пісня, версія або тональність починається без попереднього зсуву.
-  return <SongViewContent key={`${song.id}:${version.id}:${displayKey ?? ''}`} {...props} />
+  return <SongViewContent key={`${song.id}:${version.id}:${startKey}`} {...props} />
 }
 
 function SongViewContent({
@@ -260,6 +263,7 @@ function SongViewContent({
   version,
   mode,
   displayKey,
+  onDisplayKeyChange,
   arrangement,
   capo,
   fontScale = 1,
@@ -268,7 +272,7 @@ function SongViewContent({
   onSectionChange,
 }: SongViewProps) {
   const [chosenKey, setChosenKey] = useState(displayKey)
-  const shownKey = mode === 'rehearsal' ? chosenKey : displayKey
+  const shownKey = mode === 'rehearsal' && !onDisplayKeyChange ? chosenKey : displayKey
   const display = useMemo(
     () => prepareSongDisplay(song, version, { displayKey: shownKey, arrangement, capo }),
     [song, version, shownKey, arrangement, capo]
@@ -282,7 +286,9 @@ function SongViewContent({
   return (
     <Rehearsal
       {...common}
-      onShift={(semitones) => setChosenKey(transposeKey(display.concertKey!, semitones))}
+      onShift={(semitones) =>
+        (onDisplayKeyChange ?? setChosenKey)(transposeKey(display.concertKey!, semitones))
+      }
     />
   )
 }

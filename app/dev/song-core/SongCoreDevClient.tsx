@@ -1,7 +1,7 @@
 'use client'
 
-import { useMemo, useRef, useState } from 'react'
-import SongEditorHeader, { type HeaderChanges } from '@/components/song/SongEditorHeader'
+import { useMemo, useState } from 'react'
+import SongEditor from '@/components/song/SongEditor'
 import SongProposals from '@/components/song/SongProposals'
 import { useLive, useSongCore, type Membership } from '@/hooks/useSongCore'
 import type { SongCore, SyncStatus } from '@/lib/song-core/sync/client'
@@ -90,6 +90,13 @@ export default function SongCoreDevClient() {
             key={song.id}
             core={core}
             song={song}
+            attachable={songs.filter(
+              (item) =>
+                item.id !== song.id &&
+                item.status !== 'archived' &&
+                item.group_id === song.group_id &&
+                (item.group_id !== null || item.owner_id === userId)
+            )}
             canWrite={canWrite}
             onRemoved={() => setSelected(null)}
           />
@@ -175,12 +182,10 @@ function NewSong({
 function Field({
   label,
   value,
-  multiline,
   onSave,
 }: {
   label: string
   value: string
-  multiline?: boolean
   onSave: (value: string, seen: string) => Promise<void>
 }) {
   const [draft, setDraft] = useState<string | null>(null)
@@ -192,8 +197,7 @@ function Field({
       setSeen(value)
       setDraft(value)
     },
-    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-      setDraft(event.target.value),
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => setDraft(event.target.value),
     onBlur: async () => {
       if (draft !== null && draft !== seen) await onSave(draft, seen)
       setDraft(null)
@@ -202,7 +206,7 @@ function Field({
   return (
     <label className="block text-sm">
       {label}
-      {multiline ? <textarea rows={6} {...props} /> : <input {...props} />}
+      <input {...props} />
     </label>
   )
 }
@@ -213,15 +217,16 @@ const noDetails: SongDetails = { versions: [] }
 function SongForm({
   core,
   song,
+  attachable,
   canWrite,
   onRemoved,
 }: {
   core: SongCore
   song: Song
+  attachable: Song[]
   canWrite: boolean
   onRemoved: () => void
 }) {
-  const texts = useRef<HTMLDivElement>(null)
   const query = useMemo(
     () =>
       async ({ repository }: SongCore): Promise<SongDetails> => ({
@@ -232,51 +237,21 @@ function SongForm({
   )
   const { versions, notPublished } = useLive(core, query, noDetails)
 
-  async function save(changes: HeaderChanges, action: 'publish' | 'draft' | 'suggest') {
-    const { repository } = core
-    const original = versions.find((version) => version.kind === 'original') ?? versions[0]
-    if (original) {
-      await repository.update('song_version', original.id, changes.version, changes.seenVersion)
-    }
-    if (action === 'publish') await repository.publish(song.id, changes.song, changes.seenSong)
-    else {
-      const status = action === 'draft' ? { status: 'draft' as const } : {}
-      await repository.update('song', song.id, { ...changes.song, ...status }, changes.seenSong)
-    }
-  }
-
   return (
     <div className="space-y-3">
-      <SongEditorHeader
-        song={song}
-        versions={versions}
-        canWrite={canWrite}
-        rejectedIssues={notPublished?.issues}
-        onDismissRejected={() => core.repository.dismissPublishRejection(song.id)}
-        onSave={save}
-        onShowVersion={(id) =>
-          texts.current?.querySelector<HTMLElement>(`[data-version="${id}"] textarea`)?.focus()
-        }
-      />
       <Field
         label="Назва"
         value={song.title}
         onSave={(title) => core.repository.update('song', song.id, { title })}
       />
-      <div ref={texts} className="space-y-3">
-        {versions.map((version) => (
-          <div key={version.id} data-version={version.id}>
-            <Field
-              label={`ChordPro (${version.language}, ${version.kind})`}
-              multiline
-              value={version.chordpro}
-              onSave={(chordpro, seen) =>
-                core.repository.update('song_version', version.id, { chordpro }, { chordpro: seen })
-              }
-            />
-          </div>
-        ))}
-      </div>
+      <SongEditor
+        repository={core.repository}
+        song={song}
+        versions={versions}
+        attachable={attachable}
+        canWrite={canWrite}
+        notPublished={notPublished}
+      />
       <p className="text-xs">rev: {song.rev === 0 ? 'ще не на сервері' : song.rev}</p>
       <button
         type="button"

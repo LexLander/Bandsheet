@@ -121,6 +121,28 @@ type TranslationTree = {
     too_large: string
     empty: string
   }
+  songVersions: {
+    versions: string
+    original: string
+    translation: string
+    arrangement: string
+    language: string
+    kind: string
+    label: string
+    labelHint: string
+    key: string
+    createFromCurrent: string
+    create: string
+    attachSong: string
+    attachHint: string
+    attach: string
+    song: string
+    showOriginal: string
+    missingSections: string
+    saveInKey: string
+    remove: string
+    removeConfirm: string
+  }
   songView: {
     key: string
     tempo: string
@@ -641,6 +663,29 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       damaged: 'файл не вдалося прочитати',
       too_large: 'файл завеликий',
       empty: 'немає тексту пісні',
+    },
+    songVersions: {
+      versions: 'Версії пісні',
+      original: 'Оригінал',
+      translation: 'Переклад',
+      arrangement: 'Аранжування',
+      language: 'Мова',
+      kind: 'Тип',
+      label: 'Назва версії',
+      labelHint: 'наприклад, акустика',
+      key: 'Тональність тексту',
+      createFromCurrent: 'Створити версію з поточної',
+      create: 'Створити',
+      attachSong: 'Приєднати іншу пісню',
+      attachHint:
+        'Версії вибраної пісні додадуться сюди, а сама вона перейде в архів. Списки, у яких вона є, не зміняться.',
+      attach: 'Приєднати',
+      song: 'Пісня',
+      showOriginal: 'Показати оригінал поруч',
+      missingSections: 'Порівняно з оригіналом бракує секцій',
+      saveInKey: 'Зберегти новою версією в {key}',
+      remove: 'Видалити версію',
+      removeConfirm: 'Видалити цю версію?',
     },
     songView: {
       key: 'Тональність',
@@ -1166,6 +1211,29 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       too_large: 'файл слишком большой',
       empty: 'нет текста песни',
     },
+    songVersions: {
+      versions: 'Версии песни',
+      original: 'Оригинал',
+      translation: 'Перевод',
+      arrangement: 'Аранжировка',
+      language: 'Язык',
+      kind: 'Тип',
+      label: 'Название версии',
+      labelHint: 'например, акустика',
+      key: 'Тональность текста',
+      createFromCurrent: 'Создать версию из текущей',
+      create: 'Создать',
+      attachSong: 'Присоединить другую песню',
+      attachHint:
+        'Версии выбранной песни добавятся сюда, а сама она перейдёт в архив. Списки, в которых она есть, не изменятся.',
+      attach: 'Присоединить',
+      song: 'Песня',
+      showOriginal: 'Показать оригинал рядом',
+      missingSections: 'По сравнению с оригиналом не хватает секций',
+      saveInKey: 'Сохранить новой версией в {key}',
+      remove: 'Удалить версию',
+      removeConfirm: 'Удалить эту версию?',
+    },
     songView: {
       key: 'Тональность',
       tempo: 'Темп',
@@ -1690,6 +1758,29 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       damaged: 'the file could not be read',
       too_large: 'the file is too large',
       empty: 'there is no song text',
+    },
+    songVersions: {
+      versions: 'Song versions',
+      original: 'Original',
+      translation: 'Translation',
+      arrangement: 'Arrangement',
+      language: 'Language',
+      kind: 'Type',
+      label: 'Version name',
+      labelHint: 'for example, acoustic',
+      key: 'Key of the text',
+      createFromCurrent: 'Create a version from this one',
+      create: 'Create',
+      attachSong: 'Attach another song',
+      attachHint:
+        'The versions of the chosen song are added here and the song itself is archived. Setlists that contain it do not change.',
+      attach: 'Attach',
+      song: 'Song',
+      showOriginal: 'Show the original alongside',
+      missingSections: 'Sections missing compared with the original',
+      saveInKey: 'Save as a new version in {key}',
+      remove: 'Delete version',
+      removeConfirm: 'Delete this version?',
     },
     songView: {
       key: 'Key',
