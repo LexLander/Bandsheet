@@ -88,6 +88,39 @@ type TranslationTree = {
     arrangement_missing_section: string
     empty_body: string
   }
+  songImport: {
+    paste: string
+    pasteHint: string
+    addText: string
+    files: string
+    group: string
+    personal: string
+    title: string
+    language: string
+    key: string
+    confirmKey: string
+    keyUnconfirmed: string
+    flatB: string
+    capoShapes: string
+    unknown: string
+    text: string
+    duplicateTitle: string
+    duplicateLine: string
+    identical: string
+    asVersion: string
+    asSong: string
+    remove: string
+    save: string
+    undecided: string
+    needTitle: string
+    saved: string
+    failed: string
+    versionKey: string
+    unsupported: string
+    damaged: string
+    too_large: string
+    empty: string
+  }
   songView: {
     key: string
     tempo: string
@@ -575,6 +608,39 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       empty_section: 'Порожня секція',
       arrangement_missing_section: 'У порядку виконання є секція, якої немає в тексті',
       empty_body: 'Додайте текст пісні',
+    },
+    songImport: {
+      paste: 'Вставте текст пісні',
+      pasteHint: 'Акорди над текстом або ChordPro',
+      addText: 'Розібрати текст',
+      files: 'Файли .docx, .cho, .txt або .zip',
+      group: 'Куди зберегти',
+      personal: 'Особисті пісні',
+      title: 'Назва',
+      language: 'Мова',
+      key: 'Тональність',
+      confirmKey: 'Підтвердити тональність {key}',
+      keyUnconfirmed: 'Тональність не підтверджено, її можна вказати пізніше',
+      flatB: 'B у цьому файлі означає сі-бемоль (німецький запис)',
+      capoShapes: 'Акорди записано для каподастра на {capo} ладу, перерахувати у звучання',
+      unknown: 'Невідомі акорди',
+      text: 'Текст ChordPro',
+      duplicateTitle: 'Вже є пісня з такою назвою: «{title}»',
+      duplicateLine: 'Схожий перший рядок у пісні «{title}»',
+      identical: 'Текст повністю збігається',
+      asVersion: 'Додати як нову версію',
+      asSong: 'Зберегти окремою піснею',
+      remove: 'Прибрати зі списку',
+      save: 'Зберегти чернетки ({count})',
+      undecided: 'Вирішіть, що робити з дублікатами: {count}',
+      needTitle: 'Вкажіть назву',
+      saved: 'Збережено: {count}',
+      failed: 'Не вдалося зберегти',
+      versionKey: 'Без тональності вважатиметься, що версія записана в тональності пісні',
+      unsupported: 'цей формат не підтримується',
+      damaged: 'файл не вдалося прочитати',
+      too_large: 'файл завеликий',
+      empty: 'немає тексту пісні',
     },
     songView: {
       key: 'Тональність',
@@ -1067,6 +1133,39 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       arrangement_missing_section: 'В порядке исполнения есть секция, которой нет в тексте',
       empty_body: 'Добавьте текст песни',
     },
+    songImport: {
+      paste: 'Вставьте текст песни',
+      pasteHint: 'Аккорды над текстом или ChordPro',
+      addText: 'Разобрать текст',
+      files: 'Файлы .docx, .cho, .txt или .zip',
+      group: 'Куда сохранить',
+      personal: 'Личные песни',
+      title: 'Название',
+      language: 'Язык',
+      key: 'Тональность',
+      confirmKey: 'Подтвердить тональность {key}',
+      keyUnconfirmed: 'Тональность не подтверждена, её можно указать позже',
+      flatB: 'B в этом файле означает си-бемоль (немецкая запись)',
+      capoShapes: 'Аккорды записаны для каподастра на {capo} ладу, пересчитать в звучание',
+      unknown: 'Неизвестные аккорды',
+      text: 'Текст ChordPro',
+      duplicateTitle: 'Уже есть песня с таким названием: «{title}»',
+      duplicateLine: 'Похожая первая строка в песне «{title}»',
+      identical: 'Текст полностью совпадает',
+      asVersion: 'Добавить как новую версию',
+      asSong: 'Сохранить отдельной песней',
+      remove: 'Убрать из списка',
+      save: 'Сохранить черновики ({count})',
+      undecided: 'Решите, что делать с дубликатами: {count}',
+      needTitle: 'Укажите название',
+      saved: 'Сохранено: {count}',
+      failed: 'Не удалось сохранить',
+      versionKey: 'Без тональности будет считаться, что версия записана в тональности песни',
+      unsupported: 'этот формат не поддерживается',
+      damaged: 'файл не удалось прочитать',
+      too_large: 'файл слишком большой',
+      empty: 'нет текста песни',
+    },
     songView: {
       key: 'Тональность',
       tempo: 'Темп',
@@ -1558,6 +1657,39 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       empty_section: 'Empty section',
       arrangement_missing_section: 'The arrangement has a section missing from the text',
       empty_body: 'Add the song text',
+    },
+    songImport: {
+      paste: 'Paste the song text',
+      pasteHint: 'Chords over lyrics or ChordPro',
+      addText: 'Read text',
+      files: '.docx, .cho, .txt or .zip files',
+      group: 'Save to',
+      personal: 'Personal songs',
+      title: 'Title',
+      language: 'Language',
+      key: 'Key',
+      confirmKey: 'Confirm key {key}',
+      keyUnconfirmed: 'The key is not confirmed; you can set it later',
+      flatB: 'B in this file means B flat (German notation)',
+      capoShapes: 'Chords are written for capo {capo}; convert them to sounding pitch',
+      unknown: 'Unknown chords',
+      text: 'ChordPro text',
+      duplicateTitle: 'A song with this title already exists: “{title}”',
+      duplicateLine: 'The first line matches the song “{title}”',
+      identical: 'The text is identical',
+      asVersion: 'Add as a new version',
+      asSong: 'Save as a separate song',
+      remove: 'Remove from the list',
+      save: 'Save drafts ({count})',
+      undecided: 'Decide what to do with duplicates: {count}',
+      needTitle: 'Enter a title',
+      saved: 'Saved: {count}',
+      failed: 'Could not save',
+      versionKey: 'Without a key, the version is assumed to be written in the key of the song',
+      unsupported: 'this format is not supported',
+      damaged: 'the file could not be read',
+      too_large: 'the file is too large',
+      empty: 'there is no song text',
     },
     songView: {
       key: 'Key',
