@@ -114,11 +114,14 @@ describe('song core RLS', () => {
     })
 
     it('lets the leader and the deputy edit and records who did it', async () => {
-      for (const user of [users.leaderA, users.deputyA]) {
+      for (const [user, tempo] of [
+        [users.leaderA, 80],
+        [users.deputyA, 81],
+      ] as const) {
         const { rows } = await as<{ updated_by: string }>(
           user,
-          `update songs set tempo_bpm = 80 where id = $1 returning updated_by`,
-          [songA]
+          `update songs set tempo_bpm = $2 where id = $1 returning updated_by`,
+          [songA, tempo]
         )
         expect(rows).toEqual([{ updated_by: user }])
       }

@@ -93,6 +93,7 @@ const edit_proposals: Columns<EditProposal> = {
   patch: 1,
   reason: 1,
   author_id: 1,
+  group_id: 1,
   status: 1,
   resolved_by: 1,
   resolved_at: 1,

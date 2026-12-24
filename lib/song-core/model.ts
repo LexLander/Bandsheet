@@ -114,6 +114,8 @@ export type EditProposal = SyncFields & {
   patch: ProposalPatch
   reason: ProposalReason
   author_id: string | null
+  /** Група, чий лідер розглядає пропозицію; null для особистої пісні. */
+  group_id: string | null
   status: ProposalStatus
   resolved_by: string | null
   resolved_at: string | null
