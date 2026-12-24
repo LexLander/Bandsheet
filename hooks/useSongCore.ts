@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { liveQuery } from 'dexie'
 import { startSongCore, type SongCore, type SyncStatus } from '@/lib/song-core/sync/client'
 import { createClient } from '@/lib/supabase/client'
@@ -58,4 +58,37 @@ export function useLive<T>(
     return () => subscription.unsubscribe()
   }, [core, query])
   return value
+}
+
+/** Учасники групи для вибору ведучого. Без мережі лишається останній отриманий список. */
+export function useGroupMembers(groupId: string, online: boolean) {
+  const [supabase] = useState(createClient)
+  const [loaded, setLoaded] = useState<{
+    groupId: string
+    members: { id: string; name: string }[]
+  } | null>(null)
+  useEffect(() => {
+    if (!groupId || !online) return
+    let active = true
+    void supabase
+      .from('group_members')
+      .select('user_id, profiles(name)')
+      .eq('group_id', groupId)
+      .then(({ data, error }) => {
+        if (error) return console.error(error)
+        if (!active) return
+        const rows = data as unknown as {
+          user_id: string
+          profiles: { name: string | null } | null
+        }[]
+        setLoaded({
+          groupId,
+          members: rows.map((row) => ({ id: row.user_id, name: row.profiles?.name || '—' })),
+        })
+      })
+    return () => {
+      active = false
+    }
+  }, [supabase, groupId, online])
+  return useMemo(() => (loaded?.groupId === groupId ? loaded.members : []), [loaded, groupId])
 }
