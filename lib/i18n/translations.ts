@@ -62,6 +62,19 @@ type TranslationTree = {
     noDate: string
     noVenue: string
   }
+  songProposals: {
+    title: string
+    empty: string
+    accept: string
+    reject: string
+    memberEdit: string
+    offlineConflict: string
+    newRecord: string
+    waiting: string
+    before: string
+    after: string
+    needsNetwork: string
+  }
   library: {
     title: string
     searchPlaceholder: string
@@ -490,6 +503,19 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       key: 'Тональність',
       noDate: 'Дата не вказана',
       noVenue: 'Місце не вказано',
+    },
+    songProposals: {
+      title: 'Запропоновані правки',
+      empty: 'Немає правок, що чекають на рішення',
+      accept: 'Прийняти',
+      reject: 'Відхилити',
+      memberEdit: 'Пропозиція учасника',
+      offlineConflict: 'Розбіжність після роботи без мережі',
+      newRecord: 'Новий запис',
+      waiting: 'Чекає на рішення лідера',
+      before: 'Було',
+      after: 'Стане',
+      needsNetwork: 'Щоб прийняти або відхилити, потрібен інтернет',
     },
     library: {
       title: 'Бібліотека',
@@ -923,6 +949,19 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       noDate: 'Дата не указана',
       noVenue: 'Место не указано',
     },
+    songProposals: {
+      title: 'Предложенные правки',
+      empty: 'Нет правок, ожидающих решения',
+      accept: 'Принять',
+      reject: 'Отклонить',
+      memberEdit: 'Предложение участника',
+      offlineConflict: 'Расхождение после работы без сети',
+      newRecord: 'Новая запись',
+      waiting: 'Ждёт решения лидера',
+      before: 'Было',
+      after: 'Станет',
+      needsNetwork: 'Чтобы принять или отклонить, нужен интернет',
+    },
     library: {
       title: 'Библиотека',
       searchPlaceholder: 'Поиск песен по названию или исполнителю...',
@@ -1355,6 +1394,19 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       key: 'Key',
       noDate: 'Date not set',
       noVenue: 'Venue not set',
+    },
+    songProposals: {
+      title: 'Suggested edits',
+      empty: 'No edits waiting for a decision',
+      accept: 'Accept',
+      reject: 'Reject',
+      memberEdit: 'Suggested by a member',
+      offlineConflict: 'Conflict after working offline',
+      newRecord: 'New record',
+      waiting: 'Waiting for the leader',
+      before: 'Before',
+      after: 'After',
+      needsNetwork: 'You need to be online to accept or reject',
     },
     library: {
       title: 'Library',
