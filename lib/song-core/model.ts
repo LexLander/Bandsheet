@@ -2,6 +2,8 @@
 // (supabase/migrations/025_song_core_schema.sql); це перевіряє tests/song-core/schema.db.test.ts.
 // Ядро не залежить від React, Next.js і Supabase.
 
+import type { StoredSection } from './chordpro'
+
 export type SongStatus = 'draft' | 'published' | 'archived'
 export type SongVisibility = 'private' | 'team' | 'public'
 export type SongVersionKind = 'original' | 'translation' | 'arrangement'
@@ -43,9 +45,6 @@ export type Song = SyncFields & {
   legacy_id: string | null
 }
 
-/** Розібрана секція ChordPro; точну форму визначить модуль chordpro (завдання 2). */
-export type SongSection = Record<string, unknown>
-
 export type SongVersion = SyncFields & {
   song_id: string
   /** 'uk' | 'ru' | 'en' або інший код. */
@@ -57,7 +56,8 @@ export type SongVersion = SyncFields & {
   capo: number | null
   /** Джерело правди для тексту й акордів. */
   chordpro: string
-  sections: SongSection[]
+  /** Виводяться з chordpro функцією deriveVersionFields. */
+  sections: StoredSection[]
   arrangement: string[]
   chord_overrides: Record<string, string>
 }

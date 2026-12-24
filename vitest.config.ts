@@ -15,6 +15,7 @@ export default defineConfig({
       reporter: ['text', 'html'],
       include: [
         'lib/i18n/**/*.ts',
+        'lib/song-core/**/*.ts',
         'app/(auth)/actions.ts',
         'app/api/i18n/route.ts',
         'app/admin/actions/i18n*.ts',
