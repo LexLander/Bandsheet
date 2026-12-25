@@ -4,7 +4,7 @@ const {
   redirectMock,
   revalidatePathMock,
   headersMock,
-  createClientMock,
+  createAdminClientMock,
   requireAdminActorMock,
   makeDeviceHashFromHeadersMock,
 } = vi.hoisted(() => ({
@@ -13,7 +13,7 @@ const {
   }),
   revalidatePathMock: vi.fn(),
   headersMock: vi.fn(),
-  createClientMock: vi.fn(),
+  createAdminClientMock: vi.fn(),
   requireAdminActorMock: vi.fn(),
   makeDeviceHashFromHeadersMock: vi.fn(),
 }))
@@ -21,9 +21,11 @@ const {
 vi.mock('next/navigation', () => ({ redirect: redirectMock }))
 vi.mock('next/cache', () => ({ revalidatePath: revalidatePathMock }))
 vi.mock('next/headers', () => ({ headers: headersMock }))
-vi.mock('@/lib/supabase/server', () => ({ createClient: createClientMock }))
+vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: createAdminClientMock }))
 vi.mock('@/lib/admin/guards', () => ({ requireAdminActor: requireAdminActorMock }))
-vi.mock('@/app/admin/actions/_helpers', () => ({ makeDeviceHashFromHeaders: makeDeviceHashFromHeadersMock }))
+vi.mock('@/app/admin/actions/_helpers', () => ({
+  makeDeviceHashFromHeaders: makeDeviceHashFromHeadersMock,
+}))
 
 import { verifyAdminDevice } from '@/app/admin/actions/security'
 
@@ -31,7 +33,9 @@ describe('verifyAdminDevice', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     requireAdminActorMock.mockResolvedValue({ id: 'admin-1' })
-    headersMock.mockResolvedValue(new Headers({ 'user-agent': 'UA', 'accept-language': 'uk', 'sec-ch-ua-platform': 'macOS' }))
+    headersMock.mockResolvedValue(
+      new Headers({ 'user-agent': 'UA', 'accept-language': 'uk', 'sec-ch-ua-platform': 'macOS' })
+    )
     makeDeviceHashFromHeadersMock.mockReturnValue('d123')
   })
 
@@ -41,7 +45,9 @@ describe('verifyAdminDevice', () => {
     const fd = new FormData()
     fd.set('code', '111111')
 
-    await expect(verifyAdminDevice(fd)).rejects.toThrow('REDIRECT:/admin/verify-device?error=config')
+    await expect(verifyAdminDevice(fd)).rejects.toThrow(
+      'REDIRECT:/admin/verify-device?error=config'
+    )
   })
 
   it('redirects to invalid_code when code does not match', async () => {
@@ -50,21 +56,25 @@ describe('verifyAdminDevice', () => {
     const fd = new FormData()
     fd.set('code', '654321')
 
-    await expect(verifyAdminDevice(fd)).rejects.toThrow('REDIRECT:/admin/verify-device?error=invalid_code')
+    await expect(verifyAdminDevice(fd)).rejects.toThrow(
+      'REDIRECT:/admin/verify-device?error=invalid_code'
+    )
   })
 
   it('redirects to device_save_failed on upsert error', async () => {
     vi.stubEnv('ADMIN_2FA_CODE', '123456')
 
     const upsert = vi.fn().mockResolvedValue({ error: { message: 'db fail' } })
-    createClientMock.mockResolvedValue({
+    createAdminClientMock.mockReturnValue({
       from: vi.fn(() => ({ upsert })),
     })
 
     const fd = new FormData()
     fd.set('code', '123456')
 
-    await expect(verifyAdminDevice(fd)).rejects.toThrow('REDIRECT:/admin/verify-device?error=device_save_failed')
+    await expect(verifyAdminDevice(fd)).rejects.toThrow(
+      'REDIRECT:/admin/verify-device?error=device_save_failed'
+    )
   })
 
   it('revalidates and redirects to /admin on success', async () => {
@@ -72,7 +82,7 @@ describe('verifyAdminDevice', () => {
 
     const upsert = vi.fn().mockResolvedValue({ error: null })
     const from = vi.fn(() => ({ upsert }))
-    createClientMock.mockResolvedValue({ from })
+    createAdminClientMock.mockReturnValue({ from })
 
     const fd = new FormData()
     fd.set('code', '123456')

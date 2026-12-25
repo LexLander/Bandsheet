@@ -3,7 +3,7 @@
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { requireAdminActor } from '@/lib/admin/guards'
 import { makeDeviceHashFromHeaders } from './_helpers'
 
@@ -24,19 +24,17 @@ export async function verifyAdminDevice(formData: FormData) {
   const deviceHash = makeDeviceHashFromHeaders(h)
   const deviceLabel = `${h.get('user-agent') ?? 'unknown device'}`.slice(0, 160)
 
-  const supabase = await createClient()
-  const { error } = await supabase
-    .from('admin_device_registry')
-    .upsert(
-      {
-        admin_id: actor.id,
-        device_hash: deviceHash,
-        device_label: deviceLabel,
-        is_trusted: true,
-        last_seen_at: new Date().toISOString(),
-      },
-      { onConflict: 'admin_id,device_hash' },
-    )
+  // Користувацький клієнт не має права записувати довірені пристрої.
+  const { error } = await createAdminClient().from('admin_device_registry').upsert(
+    {
+      admin_id: actor.id,
+      device_hash: deviceHash,
+      device_label: deviceLabel,
+      is_trusted: true,
+      last_seen_at: new Date().toISOString(),
+    },
+    { onConflict: 'admin_id,device_hash' }
+  )
 
   if (error) {
     redirect('/admin/verify-device?error=device_save_failed')

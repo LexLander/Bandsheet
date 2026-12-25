@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { fetchProfileById } from '@/lib/db/profiles'
 
@@ -13,7 +14,9 @@ export type AdminActor = {
 
 export async function requireAdminActor(): Promise<AdminActor> {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
   if (!user) {
     redirect('/login')
@@ -21,7 +24,13 @@ export async function requireAdminActor(): Promise<AdminActor> {
 
   const { data: actor, error } = await fetchProfileById(supabase, user.id)
 
-  if (error || !actor || actor.platform_role !== 'admin' || actor.is_blocked || actor.is_blacklisted) {
+  if (
+    error ||
+    !actor ||
+    actor.platform_role !== 'admin' ||
+    actor.is_blocked ||
+    actor.is_blacklisted
+  ) {
     redirect('/dashboard')
   }
 
@@ -31,7 +40,7 @@ export async function requireAdminActor(): Promise<AdminActor> {
 export async function requireRootAdminActor(): Promise<AdminActor> {
   const actor = await requireAdminActor()
   if (!actor.is_root_admin) {
-    const supabase = await createClient()
+    const supabase = createAdminClient()
     const { count } = await supabase
       .from('profiles')
       .select('id', { count: 'exact', head: true })

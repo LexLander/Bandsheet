@@ -1,13 +1,18 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { getServerT } from '@/lib/i18n/server'
-import {
-  acceptInvitationFromPublic,
-  declineInvitationFromPublic,
-} from './actions'
+import { acceptInvitationFromPublic, declineInvitationFromPublic } from './actions'
 
 type InvitePageParams = {
   token: string
+}
+
+type InvitationView = {
+  email: string
+  role: string
+  status: string
+  expires_at: string | null
+  is_for_caller: boolean
 }
 
 type InviteSearchParams = {
@@ -59,20 +64,16 @@ export default async function InviteTokenPage({
   } = await supabase.auth.getUser()
 
   const { data: invitation } = await supabase
-    .from('invitations')
-    .select('id, group_id, email, role, status, expires_at, invited_user_id')
-    .eq('token', token)
-    .maybeSingle()
+    .rpc('invitation_by_token', { p_token: token })
+    .maybeSingle<InvitationView>()
 
   const isMissing = !invitation
-  const isExpired = !!invitation && (
-    invitation.status !== 'pending'
-    || (!!invitation.expires_at && new Date(invitation.expires_at).getTime() < Date.now())
-  )
+  const isExpired =
+    !!invitation &&
+    (invitation.status !== 'pending' ||
+      (!!invitation.expires_at && new Date(invitation.expires_at).getTime() < Date.now()))
   const isSignedIn = !!user
-  const isExpectedUser = !!invitation && (
-    !invitation.invited_user_id || invitation.invited_user_id === user?.id
-  )
+  const isExpectedUser = !!invitation?.is_for_caller
 
   const loginNext = `/invite/${encodeURIComponent(token)}`
   const errorText = errorMessage(query.error)
@@ -103,8 +104,13 @@ export default async function InviteTokenPage({
 
           {isMissing && (
             <div className="space-y-3">
-              <p className="text-sm text-foreground/70">Запрошення не знайдено або воно більше не доступне.</p>
-              <Link href="/dashboard" className="inline-flex px-4 py-2 rounded-lg border border-black/15 dark:border-white/15 text-sm">
+              <p className="text-sm text-foreground/70">
+                Запрошення не знайдено або воно більше не доступне.
+              </p>
+              <Link
+                href="/dashboard"
+                className="inline-flex px-4 py-2 rounded-lg border border-black/15 dark:border-white/15 text-sm"
+              >
                 Перейти в {t.dashboard.myGroups}
               </Link>
             </div>
@@ -113,8 +119,13 @@ export default async function InviteTokenPage({
           {!isMissing && (
             <>
               <div className="rounded-xl border border-black/10 dark:border-white/10 p-4 space-y-1">
-                <p className="text-sm"><span className="text-foreground/50">Email:</span> {invitation.email}</p>
-                <p className="text-sm"><span className="text-foreground/50">Роль:</span> {roleLabel(invitation.role ?? 'member', t)}</p>
+                <p className="text-sm">
+                  <span className="text-foreground/50">Email:</span> {invitation.email}
+                </p>
+                <p className="text-sm">
+                  <span className="text-foreground/50">Роль:</span>{' '}
+                  {roleLabel(invitation.role ?? 'member', t)}
+                </p>
               </div>
 
               {isExpired && (
@@ -125,7 +136,9 @@ export default async function InviteTokenPage({
 
               {!isExpired && !isSignedIn && (
                 <div className="space-y-3">
-                  <p className="text-sm text-foreground/70">Щоб прийняти запрошення, увійдіть у свій акаунт.</p>
+                  <p className="text-sm text-foreground/70">
+                    Щоб прийняти запрошення, увійдіть у свій акаунт.
+                  </p>
                   <Link
                     href={`/login?next=${encodeURIComponent(loginNext)}`}
                     className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-foreground text-background text-sm font-medium"
