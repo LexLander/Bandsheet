@@ -3,6 +3,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { mediaStorage } from '../media'
+import { setlistLinks } from '../share'
 import { SongCoreDb } from '../store/db'
 import { SongCoreRepository } from '../store/repository'
 import { SyncEngine, type PullPage, type SyncTransport } from './engine'
@@ -90,6 +91,7 @@ export function startSongCore(
     db,
     repository: new SongCoreRepository(db, userId, () => void sync()),
     media: mediaStorage(supabase),
+    links: setlistLinks(supabase),
     sync,
     /** Потребує мережі: рішення приймає сервер. */
     async resolveProposal(proposalId: string, accept: boolean) {

@@ -1,11 +1,23 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { liveQuery } from 'dexie'
+import { storedUserId } from '@/lib/song-core/offlineSession'
 import { startSongCore, type SongCore, type SyncStatus } from '@/lib/song-core/sync/client'
 import { createClient } from '@/lib/supabase/client'
 
 export type Membership = { group_id: string; role: string; groups: { name: string } | null }
+
+async function currentUserId(supabase: ReturnType<typeof createClient>): Promise<string | null> {
+  if (navigator.onLine) {
+    const { data, error } = await supabase.auth.getSession()
+    if (data.session) return data.session.user.id
+    // Інша помилка означає, що вхід справді недійсний.
+    if (!isAuthRetryableFetchError(error)) return null
+  }
+  return storedUserId(process.env.NEXT_PUBLIC_SUPABASE_URL!, document.cookie)
+}
 
 /** Ядро пісень для поточного користувача. userId: undefined — ще невідомо, null — без входу. */
 export function useSongCore() {
@@ -19,10 +31,8 @@ export function useSongCore() {
     let active = true
     let started: SongCore | null = null
     void (async () => {
-      // getSession читає збережену сесію і працює без мережі.
-      const { data } = await supabase.auth.getSession()
+      const id = await currentUserId(supabase)
       if (!active) return
-      const id = data.session?.user.id ?? null
       setUserId(id)
       if (!id) return
       started = startSongCore(supabase, id, (value, error) => setStatus({ value, error }))

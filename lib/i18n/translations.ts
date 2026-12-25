@@ -228,10 +228,52 @@ type TranslationTree = {
     view_edit: string
     view_rehearsal: string
     view_print: string
+    stage: string
     print: string
     copy: string
     removeSetlist: string
     removeConfirm: string
+  }
+  stage: {
+    song: string
+    settings: string
+    wholeSong: string
+    bySections: string
+    transpose: string
+    capo: string
+    textSize: string
+    metronome: string
+    metronomeOn: string
+    metronomeOff: string
+    nextSong: string
+    segue: string
+    empty: string
+    midiConnect: string
+    midiRelearn: string
+    midiPressNext: string
+    midiPressPrevious: string
+    midiFailed: string
+    cancel: string
+    exit: string
+    offline: string
+    loading: string
+    linkGone: string
+    linkFailed: string
+  }
+  setlistShare: {
+    title: string
+    hint: string
+    days: string
+    create: string
+    replace: string
+    revoke: string
+    copy: string
+    copied: string
+    until: string
+    expired: string
+    needsNetwork: string
+    confirmReplace: string
+    confirmRevoke: string
   }
   songView: {
     key: string
@@ -862,10 +904,52 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       view_edit: 'Редагування',
       view_rehearsal: 'Репетиція',
       view_print: 'Друк',
+      stage: 'Сцена',
       print: 'Друкувати',
       copy: 'Копіювати сетлист',
       removeSetlist: 'Видалити сетлист',
       removeConfirm: 'Видалити цей сетлист?',
+    },
+    stage: {
+      song: 'Пісня',
+      settings: 'Налаштування',
+      wholeSong: 'Уся пісня',
+      bySections: 'По секціях',
+      transpose: 'Транспонування',
+      capo: 'Каподастр',
+      textSize: 'Розмір тексту',
+      metronome: 'Метроном',
+      metronomeOn: 'Увімкнути метроном',
+      metronomeOff: 'Вимкнути метроном',
+      nextSong: 'Наступна пісня',
+      segue: 'Без паузи далі',
+      empty: 'У сетлисті ще немає пісень',
+      midiConnect: 'Підключити MIDI-педаль',
+      midiRelearn: 'Змінити кнопки MIDI-педалі',
+      midiPressNext: 'Натисніть педаль «вперед»',
+      midiPressPrevious: 'Тепер натисніть педаль «назад»',
+      midiFailed: 'MIDI недоступне в цьому браузері',
+      cancel: 'Скасувати',
+      exit: 'До сетлистів',
+      offline: 'Без мережі',
+      loading: 'Завантаження…',
+      linkGone: 'Посилання більше не діє. Попросіть у лідера нове.',
+      linkFailed: 'Не вдалося завантажити. Спробуємо ще раз, щойно з’явиться мережа.',
+    },
+    setlistShare: {
+      title: 'Перегляд за QR-кодом',
+      hint: 'Хто має це посилання, бачить сетлист із текстами й нотатками без входу, лише для перегляду.',
+      days: 'Діє, днів',
+      create: 'Створити посилання',
+      replace: 'Замінити посилання',
+      revoke: 'Відкликати',
+      copy: 'Копіювати посилання',
+      copied: 'Скопійовано',
+      until: 'Діє до',
+      expired: 'Строк посилання минув',
+      needsNetwork: 'Щоб керувати посиланням, потрібен інтернет',
+      confirmReplace: 'Старий QR-код перестане працювати. Замінити?',
+      confirmRevoke: 'Гості втратять доступ до сетлиста. Відкликати?',
     },
     songView: {
       key: 'Тональність',
@@ -1499,10 +1583,52 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       view_edit: 'Редактирование',
       view_rehearsal: 'Репетиция',
       view_print: 'Печать',
+      stage: 'Сцена',
       print: 'Печатать',
       copy: 'Копировать сетлист',
       removeSetlist: 'Удалить сетлист',
       removeConfirm: 'Удалить этот сетлист?',
+    },
+    stage: {
+      song: 'Песня',
+      settings: 'Настройки',
+      wholeSong: 'Вся песня',
+      bySections: 'По секциям',
+      transpose: 'Транспонирование',
+      capo: 'Каподастр',
+      textSize: 'Размер текста',
+      metronome: 'Метроном',
+      metronomeOn: 'Включить метроном',
+      metronomeOff: 'Выключить метроном',
+      nextSong: 'Следующая песня',
+      segue: 'Без паузы дальше',
+      empty: 'В сетлисте ещё нет песен',
+      midiConnect: 'Подключить MIDI-педаль',
+      midiRelearn: 'Изменить кнопки MIDI-педали',
+      midiPressNext: 'Нажмите педаль «вперёд»',
+      midiPressPrevious: 'Теперь нажмите педаль «назад»',
+      midiFailed: 'MIDI недоступно в этом браузере',
+      cancel: 'Отменить',
+      exit: 'К сетлистам',
+      offline: 'Без сети',
+      loading: 'Загрузка…',
+      linkGone: 'Ссылка больше не действует. Попросите у лидера новую.',
+      linkFailed: 'Не удалось загрузить. Попробуем ещё раз, как только появится сеть.',
+    },
+    setlistShare: {
+      title: 'Просмотр по QR-коду',
+      hint: 'У кого есть эта ссылка, видит сетлист с текстами и заметками без входа, только для просмотра.',
+      days: 'Действует, дней',
+      create: 'Создать ссылку',
+      replace: 'Заменить ссылку',
+      revoke: 'Отозвать',
+      copy: 'Копировать ссылку',
+      copied: 'Скопировано',
+      until: 'Действует до',
+      expired: 'Срок ссылки истёк',
+      needsNetwork: 'Чтобы управлять ссылкой, нужен интернет',
+      confirmReplace: 'Старый QR-код перестанет работать. Заменить?',
+      confirmRevoke: 'Гости потеряют доступ к сетлисту. Отозвать?',
     },
     songView: {
       key: 'Тональность',
@@ -2137,10 +2263,52 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       view_edit: 'Edit',
       view_rehearsal: 'Rehearsal',
       view_print: 'Print',
+      stage: 'Stage',
       print: 'Print',
       copy: 'Copy setlist',
       removeSetlist: 'Delete setlist',
       removeConfirm: 'Delete this setlist?',
+    },
+    stage: {
+      song: 'Song',
+      settings: 'Settings',
+      wholeSong: 'Whole song',
+      bySections: 'By sections',
+      transpose: 'Transpose',
+      capo: 'Capo',
+      textSize: 'Text size',
+      metronome: 'Metronome',
+      metronomeOn: 'Start metronome',
+      metronomeOff: 'Stop metronome',
+      nextSong: 'Next song',
+      segue: 'Straight into',
+      empty: 'The setlist has no songs yet',
+      midiConnect: 'Connect a MIDI pedal',
+      midiRelearn: 'Change MIDI pedal buttons',
+      midiPressNext: 'Press the “forward” pedal',
+      midiPressPrevious: 'Now press the “back” pedal',
+      midiFailed: 'MIDI is not available in this browser',
+      cancel: 'Cancel',
+      exit: 'To setlists',
+      offline: 'Offline',
+      loading: 'Loading…',
+      linkGone: 'This link no longer works. Ask the leader for a new one.',
+      linkFailed: 'Could not load. We will try again when you are back online.',
+    },
+    setlistShare: {
+      title: 'View by QR code',
+      hint: 'Anyone with this link can view the setlist with lyrics and notes without signing in.',
+      days: 'Valid, days',
+      create: 'Create link',
+      replace: 'Replace link',
+      revoke: 'Revoke',
+      copy: 'Copy link',
+      copied: 'Copied',
+      until: 'Valid until',
+      expired: 'The link has expired',
+      needsNetwork: 'Managing the link needs an internet connection',
+      confirmReplace: 'The old QR code will stop working. Replace it?',
+      confirmRevoke: 'Guests will lose access to the setlist. Revoke?',
     },
     songView: {
       key: 'Key',

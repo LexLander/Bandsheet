@@ -1,11 +1,23 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { useLanguage } from '@/components/i18n/LanguageProvider'
 import SongLines from '@/components/song/SongLines'
 import { prepareSongDisplay, type Section, type SongDisplay } from '@/lib/song-core/chordpro'
 import { transposeKey } from '@/lib/song-core/chords'
 import type { Song, SongVersion } from '@/lib/song-core/model'
+
+/** Крок педалі: довга секція спершу прокручується, далі йде сусідня секція або пісня. */
+export type SectionStep = (direction: 1 | -1) => void
+
+/** Для stage усередині сетлиста: перехід між піснями. Екран займає висоту батьківського блоку. */
+type InSetlist = {
+  step: RefObject<SectionStep | null>
+  onPreviousSong?: () => void
+  onNextSong?: () => void
+  /** Що далі після останньої секції; порожній рядок, якщо пісня остання. */
+  nextSong: string
+}
 
 export type SongViewProps = {
   song: Song
@@ -24,6 +36,7 @@ export type SongViewProps = {
   /** Для stage: поточна секція. Без неї екран сам пам'ятає, де він. */
   currentSection?: number
   onSectionChange?: (index: number) => void
+  inSetlist?: InSetlist
 }
 
 type ModeProps = {
@@ -160,27 +173,48 @@ function Stage({
   showChords,
   currentSection,
   onSectionChange,
-}: ModeProps & Pick<SongViewProps, 'currentSection' | 'onSectionChange'>) {
+  inSetlist,
+}: ModeProps & Pick<SongViewProps, 'currentSection' | 'onSectionChange' | 'inSetlist'>) {
   const text = useLanguage().t.songView
   const [own, setOwn] = useState(0)
   const scroller = useRef<HTMLDivElement>(null)
+  const shown = useRef<HTMLDivElement>(null)
   const { sections } = display
   const last = Math.max(0, sections.length - 1)
   const index = Math.min(Math.max(0, currentSection ?? own), last)
 
   useEffect(() => {
     if (scroller.current) scroller.current.scrollTop = 0
-  }, [index])
+  }, [index, song.id])
 
   function go(to: number) {
     setOwn(to)
     onSectionChange?.(to)
   }
+  const previous = index > 0 ? () => go(index - 1) : inSetlist?.onPreviousSong
+  const next = index < last ? () => go(index + 1) : inSetlist?.onNextSong
+
+  useEffect(() => {
+    if (!inSetlist) return
+    inSetlist.step.current = (direction) => {
+      const box = scroller.current
+      const section = shown.current
+      if (box && section) {
+        const hidden =
+          direction > 0
+            ? section.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom > 4
+            : box.scrollTop > 0
+        if (hidden) return box.scrollBy({ top: direction * box.clientHeight * 0.8 })
+      }
+      if (direction > 0) next?.()
+      else previous?.()
+    }
+  })
 
   const button = 'min-h-14 flex-1 rounded border border-white/40 text-2xl disabled:opacity-30'
   return (
     <article
-      className="flex h-dvh flex-col bg-black text-white"
+      className={`flex flex-col bg-black text-white ${inSetlist ? 'h-full' : 'h-dvh'}`}
       style={textStyle('#fcd34d', `calc(clamp(1.5rem, 4vw, 2.75rem) * ${fontScale})`)}
     >
       <header className="px-4 py-2 text-lg">
@@ -188,12 +222,20 @@ function Stage({
         <SongFacts song={song} display={display} />
       </header>
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-4 pb-4" aria-live="polite">
-        {sections[index] ? <SongSection section={sections[index]} showChords={showChords} /> : null}
+        {sections[index] ? (
+          <div ref={shown}>
+            <SongSection section={sections[index]} showChords={showChords} />
+          </div>
+        ) : null}
         {sections[index + 1] ? (
           <div className="mt-[1em] border-t border-white/30 pt-[0.6em] text-[0.6em] text-white/80">
             <p>{text.next}:</p>
             <SongSection section={sections[index + 1]} showChords={showChords} />
           </div>
+        ) : inSetlist?.nextSong ? (
+          <p className="mt-[1em] border-t border-white/30 pt-[0.6em] text-[0.6em] text-white/80">
+            {inSetlist.nextSong}
+          </p>
         ) : null}
       </div>
       <nav className="flex items-center gap-4 px-4 py-2 text-lg">
@@ -201,8 +243,8 @@ function Stage({
           type="button"
           className={button}
           aria-label={text.previousSection}
-          disabled={index === 0}
-          onClick={() => go(index - 1)}
+          disabled={!previous}
+          onClick={previous}
         >
           ←
         </button>
@@ -213,8 +255,8 @@ function Stage({
           type="button"
           className={button}
           aria-label={text.nextSection}
-          disabled={index === last}
-          onClick={() => go(index + 1)}
+          disabled={!next}
+          onClick={next}
         >
           →
         </button>
@@ -270,6 +312,7 @@ function SongViewContent({
   showChords = true,
   currentSection,
   onSectionChange,
+  inSetlist,
 }: SongViewProps) {
   const [chosenKey, setChosenKey] = useState(displayKey)
   const shownKey = mode === 'rehearsal' && !onDisplayKeyChange ? chosenKey : displayKey
@@ -280,7 +323,7 @@ function SongViewContent({
   const common = { song, display, fontScale, showChords }
 
   if (mode === 'stage') {
-    return <Stage {...common} currentSection={currentSection} onSectionChange={onSectionChange} />
+    return <Stage {...common} {...{ currentSection, onSectionChange, inSetlist }} />
   }
   if (mode === 'print') return <Print {...common} />
   return (

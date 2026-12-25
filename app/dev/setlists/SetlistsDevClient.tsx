@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import SetlistEditor, { type Member } from '@/components/setlist/SetlistEditor'
 import { useDate } from '@/components/setlist/SetlistItemCard'
+import SetlistShare from '@/components/setlist/SetlistShare'
 import SetlistSheet from '@/components/setlist/SetlistSheet'
 import SongProposals from '@/components/song/SongProposals'
 import { useLanguage } from '@/components/i18n/LanguageProvider'
@@ -122,6 +123,7 @@ export default function SetlistsDevClient() {
           media={media}
           members={members}
           canWrite={canWrite}
+          online={online}
           now={now}
           onOpen={setSelected}
         />
@@ -220,6 +222,7 @@ function OpenSetlist({
   media,
   members,
   canWrite,
+  online,
   now,
   onOpen,
 }: {
@@ -229,6 +232,7 @@ function OpenSetlist({
   media: MediaItem[]
   members: Member[]
   canWrite: boolean
+  online: boolean
   now: Date
   onOpen: (id: string | null) => void
 }) {
@@ -248,6 +252,10 @@ function OpenSetlist({
             {text[`view_${value}`]}
           </button>
         ))}
+        {/* Звичайне посилання: лише повне відкриття дає сторінці працювати без мережі. */}
+        <a className={button} href={`/dev/stage?setlist=${setlist.id}`}>
+          {text.stage}
+        </a>
         {view === 'print' ? (
           <button type="button" className={button} onClick={() => window.print()}>
             {text.print}
@@ -274,6 +282,9 @@ function OpenSetlist({
           </button>
         ) : null}
       </div>
+      {canWrite ? (
+        <SetlistShare setlistId={setlist.id} links={core.links} online={online} now={now} />
+      ) : null}
       {view === 'edit' ? (
         <SetlistEditor
           repository={core.repository}
