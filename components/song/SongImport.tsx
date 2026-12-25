@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import SongLines from '@/components/song/SongLines'
+import SongUrlImport from '@/components/song/SongUrlImport'
 import { useLanguage } from '@/components/i18n/LanguageProvider'
 import type { Membership } from '@/hooks/useSongCore'
 import { deriveVersionFields, parseChordPro } from '@/lib/song-core/chordpro'
@@ -205,6 +206,12 @@ export default function SongImport({ repository, userId, songs, versions, groups
       >
         {labels.addText}
       </button>
+      <SongUrlImport
+        onSong={({ title, text: source }) => {
+          setDrafts((all) => [...all, { ...newDraft(source), edits: title ? { title } : {} }])
+          setMessage(null)
+        }}
+      />
       <label className="block">
         {labels.files}
         <input

@@ -107,3 +107,32 @@ describe('SongImport', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('порожній.txt: немає тексту пісні')
   })
 })
+
+describe('import by link', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const link = 'Посилання на сторінку пісні'
+
+  it('adds the page as a draft to check, without saving', async () => {
+    const request = vi.fn().mockResolvedValue(Response.json({ title: 'Вечір', text }))
+    vi.stubGlobal('fetch', request)
+    const { user, create } = setup()
+    await user.type(screen.getByLabelText(link), 'holychords.pro/1{Enter}')
+    expect(await screen.findByDisplayValue('Вечір')).toBeTruthy()
+    expect(request.mock.calls[0][1].body).toBe('{"url":"https://holychords.pro/1"}')
+    expect(create).not.toHaveBeenCalled()
+    await user.click(save(1))
+    expect(create.mock.calls[0]).toEqual(['song', expect.objectContaining({ title: 'Вечір' })])
+  })
+
+  it('explains an unsupported site and a free plan', async () => {
+    const request = vi.fn().mockResolvedValue(Response.json({ error: 'plan' }, { status: 403 }))
+    vi.stubGlobal('fetch', request)
+    const { user } = setup()
+    await user.type(screen.getByLabelText(link), 'example.com/1{Enter}')
+    expect(screen.getByRole('alert').textContent).toContain('holychords.pro')
+    expect(request).not.toHaveBeenCalled()
+    await user.clear(screen.getByLabelText(link))
+    await user.type(screen.getByLabelText(link), 'holychords.pro/1{Enter}')
+    expect(await screen.findByText(/платних тарифах/)).toBeTruthy()
+  })
+})

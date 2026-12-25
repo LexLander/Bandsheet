@@ -88,6 +88,18 @@ type TranslationTree = {
     arrangement_missing_section: string
     empty_body: string
   }
+  songUrlImport: {
+    link: string
+    load: string
+    loading: string
+    unauthorized: string
+    plan: string
+    unsupported_site: string
+    not_found: string
+    unavailable: string
+    too_large: string
+    no_song: string
+  }
   songImport: {
     paste: string
     pasteHint: string
@@ -762,6 +774,18 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       empty_section: 'Порожня секція',
       arrangement_missing_section: 'У порядку виконання є секція, якої немає в тексті',
       empty_body: 'Додайте текст пісні',
+    },
+    songUrlImport: {
+      link: 'Посилання на сторінку пісні',
+      load: 'Завантажити',
+      loading: 'Завантаження…',
+      unauthorized: 'Спершу увійдіть у застосунок',
+      plan: 'Імпорт за посиланням доступний у платних тарифах. Текст пісні можна безкоштовно вставити вище.',
+      unsupported_site: 'Підтримуються лише сторінки пісень із сайтів: {sites}',
+      not_found: 'Такої сторінки немає',
+      unavailable: 'Сайт не відповів. Спробуйте пізніше або вставте текст пісні вище.',
+      too_large: 'Сторінка завелика',
+      no_song: 'На сторінці не знайдено тексту з акордами. Скопіюйте його й вставте вище.',
     },
     songImport: {
       paste: 'Вставте текст пісні',
@@ -1442,6 +1466,18 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       arrangement_missing_section: 'В порядке исполнения есть секция, которой нет в тексте',
       empty_body: 'Добавьте текст песни',
     },
+    songUrlImport: {
+      link: 'Ссылка на страницу песни',
+      load: 'Загрузить',
+      loading: 'Загрузка…',
+      unauthorized: 'Сначала войдите в приложение',
+      plan: 'Импорт по ссылке доступен в платных тарифах. Текст песни можно бесплатно вставить выше.',
+      unsupported_site: 'Поддерживаются только страницы песен с сайтов: {sites}',
+      not_found: 'Такой страницы нет',
+      unavailable: 'Сайт не ответил. Попробуйте позже или вставьте текст песни выше.',
+      too_large: 'Страница слишком большая',
+      no_song: 'На странице не найден текст с аккордами. Скопируйте его и вставьте выше.',
+    },
     songImport: {
       paste: 'Вставьте текст песни',
       pasteHint: 'Аккорды над текстом или ChordPro',
@@ -2121,6 +2157,18 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       empty_section: 'Empty section',
       arrangement_missing_section: 'The arrangement has a section missing from the text',
       empty_body: 'Add the song text',
+    },
+    songUrlImport: {
+      link: 'Link to the song page',
+      load: 'Load',
+      loading: 'Loading…',
+      unauthorized: 'Sign in first',
+      plan: 'Import by link is available on paid plans. You can paste the song text above for free.',
+      unsupported_site: 'Only song pages from these sites are supported: {sites}',
+      not_found: 'This page does not exist',
+      unavailable: 'The site did not respond. Try later or paste the song text above.',
+      too_large: 'The page is too large',
+      no_song: 'No text with chords was found on the page. Copy it and paste it above.',
     },
     songImport: {
       paste: 'Paste the song text',
