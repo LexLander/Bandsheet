@@ -36,7 +36,9 @@ function isChordPro(lines: string[]): boolean {
   const inline = lines.filter((line) =>
     [...line.matchAll(/\[([^[\]]+)\]/g)].some((match) => chordsOf(match[1]))
   )
-  return inline.length > 0 && !lines.some((line) => !line.includes('[') && parseChordLine(line))
+  // «Куплет 1:» без директиви перетворює на заголовок конвертер, готові [акорди] він не чіпає.
+  const plain = lines.filter((line) => !line.includes('['))
+  return inline.length > 0 && !plain.some((line) => parseChordLine(line) || readHeading(line, ''))
 }
 
 /** Як у перенесенні старих пісень (міграція 027), але переважно латиниця — англійська. */
