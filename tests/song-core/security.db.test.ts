@@ -55,6 +55,19 @@ describe('security hardening', () => {
     expect((await as(users.outsider, edit, [users.leaderA])).rows).toHaveLength(0)
   })
 
+  it('guards privileged columns even if table rights are restored', async () => {
+    await db.exec('begin; grant insert, update on profiles to authenticated')
+    try {
+      await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [users.outsider])
+      await db.exec('set local role authenticated')
+      await expect(
+        db.query(`update profiles set platform_role = 'admin' where id = $1`, [users.outsider])
+      ).rejects.toThrow(/not allowed/)
+    } finally {
+      await db.exec('rollback')
+    }
+  })
+
   it('creates a profile for a new account', async () => {
     const id = '00000000-0000-0000-0000-0000000000d1'
     await db.query(`insert into auth.users (id, email) values ($1, 'new@test')`, [id])
