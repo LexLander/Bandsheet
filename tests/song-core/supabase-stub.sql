@@ -41,3 +41,17 @@ create table storage.objects (
 );
 alter table storage.objects enable row level security;
 grant all on storage.objects to anon, authenticated, service_role;
+
+-- Realtime: повідомлення лише записуються. Права як у Supabase: клієнти send не викликають.
+create schema realtime;
+create table realtime.messages (
+  id uuid primary key default gen_random_uuid(),
+  payload jsonb,
+  event text,
+  topic text,
+  private boolean
+);
+create function realtime.send(payload jsonb, event text, topic text, private boolean default true)
+returns void language sql as $$
+  insert into realtime.messages (payload, event, topic, private) values ($1, $2, $3, $4)
+$$;
