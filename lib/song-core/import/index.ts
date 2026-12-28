@@ -14,6 +14,7 @@ export type ImportLanguage = 'uk' | 'ru' | 'en'
 
 export type ImportedSong = {
   title: string
+  authors: string[]
   chordpro: string
   language: ImportLanguage
   /** Лише те, що прямо написано у файлі. */
@@ -99,12 +100,30 @@ const positive = (value: string | undefined) => {
   return Number.isNaN(number) ? undefined : number
 }
 
+const AUTHOR = new Set(['author', 'artist', 'composer', 'lyricist'])
+
+/** {author: …} пише WorshipTools, решта — стандартні директиви ChordPro. */
+function readAuthors(lines: string[]): string[] {
+  const names = lines.flatMap((line) => {
+    const directive = parseDirective(line)
+    return directive && AUTHOR.has(directive.name) ? directive.value.split(/[,;]/) : []
+  })
+  return [...new Set(names.map((name) => name.trim()).filter(Boolean))]
+}
+
 function readChordPro(text: string): { chordpro: string; meta: ImportMeta } {
   const chordpro = text.replace(/\r\n?/g, '\n').trimEnd()
   const { title, key, tempo, time, capo } = parseChordPro(chordpro).meta
   return {
     chordpro,
-    meta: { title, key, time, tempo: positive(tempo), capo: positive(capo) },
+    meta: {
+      title,
+      authors: readAuthors(toLines(chordpro)),
+      key,
+      time,
+      tempo: positive(tempo),
+      capo: positive(capo),
+    },
   }
 }
 
@@ -143,6 +162,7 @@ export function importSong(source: string, options: ImportOptions = {}): Importe
   const key = meta.key ? respell(meta.key, flatB) : null
   return {
     title: meta.title ?? title ?? fileTitle ?? '',
+    authors: meta.authors ?? [],
     chordpro:
       capoShapes && guessed && suggestedKey
         ? transposeChordPro(spelled, guessed, suggestedKey)

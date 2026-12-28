@@ -401,3 +401,14 @@ describe('sync_pull', () => {
     expect((await pull(users.outsider)).scope).not.toBe(before)
   })
 })
+
+it('stores the authors of an imported song', async () => {
+  const id = randomUUID()
+  const create = op('song', id, 0, {
+    title: { base: null, value: 'Тиша' },
+    authors: { base: null, value: ['Гурт', 'Олена'] },
+    visibility: { base: null, value: 'private' },
+  })
+  expect(await push(users.leaderA, create)).toMatchObject([{ status: 'applied' }])
+  expect((await getSong(id)).authors).toEqual(['Гурт', 'Олена'])
+})

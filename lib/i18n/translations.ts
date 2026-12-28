@@ -108,6 +108,7 @@ type TranslationTree = {
     group: string
     personal: string
     title: string
+    authors: string
     language: string
     key: string
     confirmKey: string
@@ -795,6 +796,7 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       group: 'Куди зберегти',
       personal: 'Особисті пісні',
       title: 'Назва',
+      authors: 'Автори',
       language: 'Мова',
       key: 'Тональність',
       confirmKey: 'Підтвердити тональність {key}',
@@ -1486,6 +1488,7 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       group: 'Куда сохранить',
       personal: 'Личные песни',
       title: 'Название',
+      authors: 'Авторы',
       language: 'Язык',
       key: 'Тональность',
       confirmKey: 'Подтвердить тональность {key}',
@@ -2178,6 +2181,7 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       group: 'Save to',
       personal: 'Personal songs',
       title: 'Title',
+      authors: 'Authors',
       language: 'Language',
       key: 'Key',
       confirmKey: 'Confirm key {key}',

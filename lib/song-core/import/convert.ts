@@ -6,6 +6,7 @@ import { chordsOf, parseChordLine, tokenize, type ChordLine } from './chordToken
 
 export type ImportMeta = {
   title?: string
+  authors?: string[]
   key?: string
   tempo?: number
   time?: string

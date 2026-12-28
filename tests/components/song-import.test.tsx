@@ -72,6 +72,17 @@ describe('SongImport', () => {
     )
   })
 
+  it('shows and saves the author from the file', async () => {
+    const { create, user, add } = setup()
+    await add('{title: Тиша}\n{author: Гурт}\n{key: C}\n[C]Слова')
+    expect(screen.getByText('Автори: Гурт')).toBeVisible()
+    await user.click(save(1))
+    expect(create).toHaveBeenCalledWith(
+      'song',
+      expect.objectContaining({ title: 'Тиша', authors: ['Гурт'], original_key: 'C' })
+    )
+  })
+
   it('attaches a copy to a song from the same batch', async () => {
     const { create, user, add } = setup()
     await add(text)

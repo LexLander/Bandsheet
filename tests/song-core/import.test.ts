@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs'
 import { strToU8, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
+import { deriveVersionFields } from '@/lib/song-core/chordpro'
 import { findDuplicate, importSong, readSongFile, titleFromFileName } from '@/lib/song-core/import'
 
 const body = (...lines: string[]) => importSong(lines.join('\n')).chordpro
@@ -106,6 +108,45 @@ it('keeps ChordPro as it is and lists unknown chords', () => {
   expect(song.chordpro).toBe(
     '{title: Пісня}\n{key: Bm}\n{tempo: 90}\n{soc}\n[Bm]Слова [Gqux]далі\n{eoc}'
   )
+})
+
+it('reads a WorshipTools export', () => {
+  const source = readFileSync('lib/song-core/__fixtures__/06-worshiptools.cho')
+  const [file] = readSongFile('Тиша.cho', new Uint8Array(source))
+  const song = importSong('text' in file ? file.text : '', { fileName: file.name })
+  expect(song).toMatchObject({
+    title: 'Тиша',
+    authors: ['Тестовий гурт'],
+    key: 'C',
+    tempo: 70,
+    language: 'uk',
+    unknownChords: [],
+  })
+  expect(song.chordpro).toBe(source.toString().trimEnd())
+
+  // Приспів і другий куплет повторюються з іншим останнім акордом: це окремі варіанти.
+  const { sections, arrangement } = deriveVersionFields(song.chordpro)
+  expect(arrangement).toEqual(['I', 'V1', 'C', 'V2', 'C2', 'C', 'Inst', 'V3'])
+  expect(sections.map(({ type, name }) => [type, name])).toEqual([
+    ['intro', 'Інтро'],
+    ['verse', 'Куплет 1'],
+    ['chorus', 'Приспів'],
+    ['verse', 'Куплет 2'],
+    ['chorus', 'Приспів'],
+    ['interlude', 'Програш'],
+    ['verse', 'Куплет 2'],
+  ])
+  const chords = (index: number) =>
+    sections[index].lines.flatMap((line) =>
+      line.kind === 'lyrics' ? [line.segments.map(({ chord }) => chord?.raw)] : []
+    )
+  expect(chords(0)).toEqual([['F', 'Am', 'Gsus4', 'G']])
+  expect(chords(5)).toHaveLength(2)
+})
+
+it('collects authors from standard directives without repeats', () => {
+  const text = '{artist: Гурт}\n{composer: Іван, Олена}\n{lyricist: Олена}\n[C]Слова'
+  expect(importSong(text).authors).toEqual(['Гурт', 'Іван', 'Олена'])
 })
 
 it('makes a title from the file name', () => {

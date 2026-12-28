@@ -151,6 +151,7 @@ export default function SongImport({ repository, userId, songs, versions, groups
         } else {
           const songId = await repository.create('song', {
             title: song.title.trim(),
+            authors: song.authors,
             group_id: groupId || null,
             visibility: groupId ? 'team' : 'private',
             original_key: song.key || null,
@@ -338,6 +339,11 @@ function DraftCard({
         </label>
       </div>
 
+      {song.authors.length > 0 ? (
+        <p>
+          {labels.authors}: {song.authors.join(', ')}
+        </p>
+      ) : null}
       {song.key ? null : (
         <p>
           {song.suggestedKey ? (
