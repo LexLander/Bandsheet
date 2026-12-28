@@ -53,10 +53,11 @@ export function isMeta(name: string): boolean {
 const SECTION_NAMES: [SectionType, string[]][] = [
   ['verse', ['куплет', 'verse']],
   ['chorus', ['приспів', 'припев', 'chorus']],
-  ['bridge', ['бридж', 'bridge']],
+  ['bridge', ['бридж', 'брідж', 'bridge']],
   ['intro', ['вступление', 'вступ', 'интро', 'інтро', 'intro']],
   ['interlude', ['проигрыш', 'програш', 'interlude', 'instrumental']],
   ['outro', ['концовка', 'кінцівка', 'outro', 'ending']],
+  ['other', ['передприспів', 'предприпев', 'pre-chorus', 'prechorus', 'тег', 'tag']],
 ]
 const TYPE_BY_NAME = new Map(
   SECTION_NAMES.flatMap(([type, names]) => names.map((name) => [name, type] as const))

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { deriveVersionFields } from '@/lib/song-core/chordpro'
 import { importSong } from '@/lib/song-core/import'
 import { fetchSongPage } from '@/lib/song-core/import/fetchPage'
 import { parseSongUrl } from '@/lib/song-core/import/songSites'
@@ -63,6 +64,58 @@ describe('readWebSong', () => {
     const html = page(`<section><pre>${verse}</pre><pre>${chorus}</pre></section>`)
     expect(chordpro(html)).toContain('Тихий ранок')
     expect(chordpro(html)).toContain('Співай')
+  })
+
+  it('reads holychords markup: sections, tempo, repeats and German notation', () => {
+    const chord = (name: string) =>
+      `<a class="tooltip"><span class="c" data-chord="${name}">${name}</span></a>`
+    const over = (line: string) =>
+      `<span class="chopds">${line.replace(/[A-H]#?m?/g, (name) => chord(name))}</span>`
+    const text = (line: string) => `<span class="text">${line}</span>`
+    const block = (type: string, label: string, ...lines: string[]) =>
+      `<div class="blocks sct-${type}"><b class="videlit_line">${label}</b>\n${lines.join('\n')}\n</div>`
+    const song = [
+      block('intro', 'Intro: (bpm 140, 3/4)', over('H - G#m - E')),
+      block('verse', '1 куплет:', over('H       E'), text('Ранок над полем встає')),
+      block('chorus', 'Приспів:', over('E      H'), text('Світло прийшло')),
+      block('verse', '2 куплет:', text('Вечір над лісом іде')),
+      block('chorus', 'Приспів: (2Х)'),
+      block('interlude', 'Interlude 2: (breakdown)', over('E - H')),
+      block('bridge', 'Брідж: (2X, 2 all-in)', over('G#m    E'), text('Знову світає')),
+      block('tag', 'Tag:', over('E     H'), text('Вранці')),
+    ].join('')
+    const html = page(`<h1>Ранок</h1><pre id="music_text" class="H" itemprop="lyrics">${song}</pre>
+      <p>Коментарі</p><pre id="music_text">${song}</pre>`)
+    const imported = importSong(readWebSong(html)!.text)
+    expect(imported).toMatchObject({ tempo: 140, time: '3/4', key: null, suggestedKey: 'B' })
+    expect(imported.unknownChords).toEqual([])
+    expect(imported.chordpro.replace(/\n+/g, '\n').split('\n')).toEqual([
+      '{comment: Intro}',
+      '[B] [G#m] [E]',
+      '{comment: 1 куплет}',
+      '[B]Ранок [E]над полем встає',
+      '{comment: Приспів}',
+      '[E]Світло [B]прийшло',
+      '{comment: 2 куплет}',
+      'Вечір над лісом іде',
+      '{comment: Приспів (2Х)}',
+      '{comment: Interlude 2 (breakdown)}',
+      '[E] [B]',
+      '{comment: Брідж (2X, 2 all-in)}',
+      '[G#m]Знову [E]світає',
+      '{comment: Tag}',
+      '[E]Вранці [B]',
+    ])
+    expect(deriveVersionFields(imported.chordpro).arrangement).toEqual([
+      'I',
+      'V1',
+      'C',
+      'V2',
+      'C',
+      'Inst2',
+      'B',
+      'X',
+    ])
   })
 
   it('falls back to the page title without the site name', () => {

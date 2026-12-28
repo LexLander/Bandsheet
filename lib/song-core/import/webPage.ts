@@ -118,9 +118,19 @@ function findTitle(page: ParentNode): string | null {
   )
 }
 
+/** Сайт сам позначає текст пісні. Блоків буває кілька (друга тональність), потрібен перший. */
+const isSongText = (node: Element) =>
+  getAttributeValue(node, 'id') === 'music_text' || getAttributeValue(node, 'itemprop') === 'lyrics'
+
 /** null, якщо на сторінці немає тексту з акордами. */
 export function readWebSong(html: string): WebSong | null {
   const page = parseDocument(html, { decodeEntities: true })
+  const marked = findOne(isSongText, page.children)
+  if (marked) {
+    const text = render(marked, true)
+    if (countChordLines(text) > 0) return { title: findTitle(page), text: tidy(text) }
+  }
+
   let best: { text: string; count: number } | null = null
   // Від зовнішніх елементів до внутрішніх: за рівної кількості виграє найменший блок.
   for (const node of findAll((element) => !SKIPPED.has(element.name), page.children)) {

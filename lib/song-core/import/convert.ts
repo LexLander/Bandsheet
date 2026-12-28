@@ -58,6 +58,18 @@ export function readHeading(line: string, verse: string): { name: string; rest: 
     : null
 }
 
+/** Уточнення після назви: «Intro: (bpm 140, 3/4)» — темп і розмір, «Приспів: (2Х)» — частина назви. */
+function readNote(name: string, rest: string, meta: ImportMeta): string | null {
+  const note = /^\((.*)\)$/.exec(rest.trim())?.[1]
+  if (note === undefined || parseChordLine(rest)) return null
+  const left = note
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => part && !readMeta(part, meta) && !readMeta(`time ${part}`, meta))
+  const full = left.length > 0 ? `${name} (${left.join(', ')})` : name
+  return parseHeading(full) ? full : null
+}
+
 /** «1. Текст» або «2)Текст»: номер куплета на початку рядка. */
 const VERSE_NUMBER = /^(\s*)(\d{1,2})\s*[.)]\s*(?=\p{L})/u
 
@@ -203,8 +215,9 @@ export function convertChordsOverText(text: string): { chordpro: string; meta: I
 
     const found = readHeading(line, verse)
     if (found) {
-      heading(found.name)
-      if (found.rest) {
+      const noted = readNote(found.name, found.rest, meta)
+      heading(noted ?? found.name)
+      if (found.rest && !noted) {
         const rest = parseChordLine(found.rest)
         output.push(rest ? chordsOnly(rest) + (rest.note ? ` ${rest.note}` : '') : found.rest)
       }
