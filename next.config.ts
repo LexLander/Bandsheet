@@ -46,6 +46,19 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns,
   },
+  // Попередні адреси екранів, які перенесено в розділи застосунку.
+  redirects: async () =>
+    [
+      ['song-core', 'library'],
+      ['song-view', 'library'],
+      ['song-import', 'library/import'],
+      ['setlists', 'setlists'],
+      ['stage', 'stage'],
+    ].map(([from, to]) => ({
+      source: `/dev/${from}`,
+      destination: `/${to}`,
+      permanent: false,
+    })),
 }
 
 const sentryWrappedConfig = withSentryConfig(nextConfig, {

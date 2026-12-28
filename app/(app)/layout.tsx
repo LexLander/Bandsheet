@@ -23,23 +23,25 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const serverLocale: Locale = normalizeLocale(savedLocale)
 
   return (
-    <div className="min-h-screen bg-background md:pl-52">
+    <div className="min-h-screen bg-background md:pl-52 print:min-h-0 print:pl-0">
       <LocaleSync serverLocale={serverLocale} />
       {/* DEBUG banner removed — profile helper in use */}
-      <AppSidebarMenu actorName={actorName} showMobileTrigger={false} />
+      <div className="print:hidden">
+        <AppSidebarMenu actorName={actorName} showMobileTrigger={false} />
+      </div>
 
-      <header className="md:hidden sticky top-0 z-40 bg-background/95 backdrop-blur border-b border-black/10 dark:border-white/10">
+      <header className="md:hidden print:hidden sticky top-0 z-40 bg-background/95 backdrop-blur border-b border-black/10 dark:border-white/10">
         <div className="px-4 h-14 flex items-center gap-3 min-w-0">
           <AppSidebarMenu actorName={actorName} />
           <div className="min-w-0">
-            <p className="text-sm font-semibold truncate"><SiteNameText /></p>
+            <p className="text-sm font-semibold truncate">
+              <SiteNameText />
+            </p>
           </div>
         </div>
       </header>
 
-      <main className="flex-1">
-        {children}
-      </main>
+      <main className="flex-1">{children}</main>
     </div>
   )
 }

@@ -12,11 +12,14 @@ const appItems = [
   { href: '/dashboard', key: 'overview', icon: 'home' as const },
   { href: '/groups', key: 'groups', icon: 'users' as const },
   { href: '/library', key: 'library', icon: 'library' as const },
-  { href: '/events', key: 'events', icon: 'calendar' as const },
+  { href: '/setlists', key: 'setlists', icon: 'calendar' as const },
   { href: '/profile', key: 'profile', icon: 'user' as const },
 ]
 
-export default function AppSidebarMenu({ actorName, showMobileTrigger = true }: AppSidebarMenuProps) {
+export default function AppSidebarMenu({
+  actorName,
+  showMobileTrigger = true,
+}: AppSidebarMenuProps) {
   const { appName } = useSiteSettings()
 
   return (

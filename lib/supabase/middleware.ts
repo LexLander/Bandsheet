@@ -10,7 +10,7 @@ function makeDeviceHash(request: NextRequest) {
   // Lightweight deterministic hash for device fingerprinting in middleware runtime.
   let hash = 5381
   for (let i = 0; i < source.length; i += 1) {
-    hash = ((hash << 5) + hash) + source.charCodeAt(i)
+    hash = (hash << 5) + hash + source.charCodeAt(i)
     hash |= 0
   }
   return `d${Math.abs(hash)}`
@@ -64,12 +64,27 @@ export async function updateSession(request: NextRequest) {
   const maintenanceEnabled = maintenanceSetting?.value?.trim().toLowerCase() === 'true'
 
   // Список защищённых маршрутов — редиректим на /login если не авторизован
-  const protectedPaths = ['/dashboard', '/library', '/events', '/groups', '/profile', '/admin']
-  const isProtected = protectedPaths.some((path) =>
-    pathname.startsWith(path)
-  )
+  const protectedPaths = [
+    '/dashboard',
+    '/library',
+    '/setlists',
+    '/stage',
+    '/events',
+    '/groups',
+    '/profile',
+    '/admin',
+  ]
+  const isProtected = protectedPaths.some((path) => pathname.startsWith(path))
 
-  const userOnlyPaths = ['/dashboard', '/library', '/events', '/groups', '/profile']
+  const userOnlyPaths = [
+    '/dashboard',
+    '/library',
+    '/setlists',
+    '/stage',
+    '/events',
+    '/groups',
+    '/profile',
+  ]
   const isUserOnlyPath = userOnlyPaths.some((path) => pathname.startsWith(path))
 
   if (!user && maintenanceEnabled && !isMaintenanceRoute && !isApiRoute) {

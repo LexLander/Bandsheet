@@ -20,8 +20,9 @@ const readLibrary = async ({ repository, db }: SongCore): Promise<SetlistLibrary
   versions: alive(await db.song_versions.toArray()),
 })
 
-export default function StageDevClient() {
-  const text = useLanguage().t.stage
+export default function StageClient() {
+  const { t } = useLanguage()
+  const text = t.stage
   const formatDate = useDate()
   const { core, userId, status } = useSongCore()
   const library = useLive<SetlistLibrary | null>(core, readLibrary, null)
@@ -33,21 +34,31 @@ export default function StageDevClient() {
     [library, setlist]
   )
   useEffect(() => {
-    void keepPageOffline('/dev/stage')
+    void keepPageOffline('/stage')
   }, [])
 
-  if (userId === null) return <p className="p-6">Спершу увійдіть у застосунок.</p>
+  if (userId === null) return <p className="p-6">{t.songCore.signIn}</p>
   if (!library) return <p className="p-6">{text.loading}</p>
 
+  const offline = status.value === 'offline'
   if (!setlist) {
+    const { upcoming } = splitByTime(library.setlists, now)
     return (
       <div className="mx-auto max-w-2xl space-y-4 p-4">
-        <h1 className="text-xl font-bold">Сцена</h1>
-        {splitByTime(library.setlists, now).upcoming.map((item) => (
+        <h1 className="text-xl font-bold">{t.setlistEditor.stage}</h1>
+        {offline ? (
+          <p role="status">{text.offline}</p>
+        ) : (
+          <a className="underline" href="/setlists">
+            {text.exit}
+          </a>
+        )}
+        {upcoming.length === 0 ? <p>{t.setlistsPage.empty}</p> : null}
+        {upcoming.map((item) => (
           <a
             key={item.id}
             className="block rounded border px-3 py-3"
-            href={`/dev/stage?setlist=${item.id}`}
+            href={`/stage?setlist=${item.id}`}
           >
             {item.title}
             {item.starts_at ? ` · ${formatDate(item.starts_at)}` : ''}
@@ -61,12 +72,13 @@ export default function StageDevClient() {
     <StageSetlist title={setlist.title} songs={songs}>
       <a
         className="flex min-h-11 min-w-11 items-center justify-center rounded border border-white/40"
-        href={`/dev/setlists`}
+        // Без мережі на пристрої є лише сторінка сцени зі списком сетлистів.
+        href={offline ? '/stage' : `/setlists?setlist=${setlist.id}`}
         aria-label={text.exit}
       >
         ×
       </a>
-      {status.value === 'offline' ? <span role="status">{text.offline}</span> : null}
+      {offline ? <span role="status">{text.offline}</span> : null}
     </StageSetlist>
   )
 }

@@ -14,6 +14,7 @@ import {
   songsForGroup,
   type SetlistLibrary,
 } from '@/lib/song-core/setlists'
+import { hasText } from '@/lib/song-core/songList'
 import type { SongCoreRepository } from '@/lib/song-core/store/repository'
 import { originalOf } from '@/lib/song-core/versions'
 
@@ -179,14 +180,8 @@ export default function SetlistEditor({
 function SongPicker({ songs, onPick }: { songs: Song[]; onPick: (song: Song) => Promise<void> }) {
   const text = useLanguage().t.setlistEditor
   const [search, setSearch] = useState('')
-  const query = search.trim().toLowerCase()
-  const found = query
-    ? songs.filter((song) =>
-        [song.title, ...song.authors, ...song.tags].some((value) =>
-          value.toLowerCase().includes(query)
-        )
-      )
-    : []
+  const query = search.trim()
+  const found = query ? songs.filter((song) => hasText(song, query)) : []
   return (
     <div className="space-y-2 text-sm">
       <label>

@@ -1,21 +1,21 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import SetlistEditor, { type Member } from '@/components/setlist/SetlistEditor'
 import { useDate } from '@/components/setlist/SetlistItemCard'
 import SetlistShare from '@/components/setlist/SetlistShare'
 import SetlistSheet from '@/components/setlist/SetlistSheet'
 import SongProposals from '@/components/song/SongProposals'
+import { box, button } from '@/components/song/SongVersionPanel'
+import SyncState from '@/components/song/SyncState'
 import { useLanguage } from '@/components/i18n/LanguageProvider'
 import { useGroupMembers, useLive, useSongCore } from '@/hooks/useSongCore'
+import { useUrlParams } from '@/hooks/useUrlParams'
 import { copySetlist, splitByTime, type SetlistLibrary } from '@/lib/song-core/setlists'
 import type { MediaItem, Setlist } from '@/lib/song-core/model'
 import type { PendingProposal } from '@/lib/song-core/store/repository'
 import type { SongCore } from '@/lib/song-core/sync/client'
-
-const box =
-  'block w-full rounded border border-black/20 dark:border-white/20 bg-transparent px-2 py-1'
-const button = 'px-3 py-1.5 rounded border disabled:opacity-60'
 
 type Snapshot = { library: SetlistLibrary; media: MediaItem[]; proposals: PendingProposal[] }
 const alive = <T extends { deleted_at: string | null }>(rows: T[]) =>
@@ -32,12 +32,6 @@ const readAll = async ({ repository, db }: SongCore): Promise<Snapshot> => ({
     ['setlist', 'setlist_item'].includes(proposal.entity_type)
   ),
 })
-const empty: Snapshot = {
-  library: { setlists: [], items: [], songs: [], versions: [] },
-  media: [],
-  proposals: [],
-}
-
 /** Поточний час, що оновлюється щохвилини: від нього залежить, які сетлисти вже минули. */
 function useNow() {
   const [now, setNow] = useState(() => new Date())
@@ -48,24 +42,26 @@ function useNow() {
   return now
 }
 
-export default function SetlistsDevClient() {
+export default function SetlistsClient({ hasOldEvents }: { hasOldEvents: boolean }) {
+  const { songCore, setlistsPage: text, dashboard } = useLanguage().t
   const { core, userId, status, groups } = useSongCore()
-  const { library, media, proposals } = useLive(core, readAll, empty)
+  const snapshot = useLive<Snapshot | null>(core, readAll, null)
+  const { params, go, linkTo } = useUrlParams()
   const [chosenGroup, setGroupId] = useState('')
-  const [selected, setSelected] = useState<string | null>(null)
   const now = useNow()
-  const groupId = chosenGroup || groups[0]?.group_id || ''
+  const opened = params.get('setlist')
+  const setlist = snapshot?.library.setlists.find((item) => item.id === opened)
+  const groupId = setlist?.group_id ?? (chosenGroup || groups[0]?.group_id || '')
   const online = status.value !== 'offline'
   const members = useGroupMembers(groupId, online)
 
-  if (userId === null) return <p className="p-6">Спершу увійдіть у застосунок.</p>
-  if (!core) return <p className="p-6">Завантаження…</p>
+  if (userId === null) return <p className="p-6">{songCore.signIn}</p>
+  if (!core || !snapshot) return <p className="p-6">{songCore.loading}</p>
 
+  const { library, media, proposals } = snapshot
   const role = groups.find((group) => group.group_id === groupId)?.role
   const canWrite = role === 'leader' || role === 'deputy'
-  const own = library.setlists.filter((setlist) => setlist.group_id === groupId)
-  const { upcoming, past } = splitByTime(own, now)
-  const setlist = own.find((item) => item.id === selected)
+  const own = library.setlists.filter((item) => item.group_id === groupId)
 
   // Замість id показуємо назви пісень і файлів.
   const describe = (field: string, value: unknown) => {
@@ -80,23 +76,68 @@ export default function SetlistsDevClient() {
     }
     return undefined
   }
+  const groupProposals = proposals.filter((proposal) => proposal.group_id === groupId)
+  const review =
+    groupProposals.length > 0 ? (
+      <div className="print:hidden">
+        <SongProposals
+          proposals={groupProposals}
+          canReview={canWrite}
+          online={online}
+          describe={describe}
+          onResolve={core.resolveProposal}
+        />
+      </div>
+    ) : null
 
+  if (opened) {
+    return (
+      <div className="mx-auto max-w-4xl space-y-6 px-4 pt-8 pb-6 print:max-w-none print:p-0">
+        <div className="space-y-2 print:hidden">
+          <a className="text-sm underline" {...linkTo({})}>
+            ← {text.back}
+          </a>
+          <SyncState core={core} status={status} />
+        </div>
+        {setlist ? (
+          <OpenSetlist
+            key={setlist.id}
+            core={core}
+            setlist={setlist}
+            library={library}
+            media={media}
+            members={members}
+            canWrite={canWrite}
+            online={online}
+            now={now}
+            onOpen={(id) => {
+              // Після видалення чи копіювання лишаємося у тій самій групі.
+              setGroupId(groupId)
+              go({ setlist: id })
+            }}
+          />
+        ) : (
+          <p>{status.value === 'syncing' ? songCore.loading : text.missing}</p>
+        )}
+        {setlist ? review : null}
+      </div>
+    )
+  }
+
+  const { upcoming, past } = splitByTime(own, now)
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-4 print:max-w-none print:p-0">
-      <div className="space-y-4 print:hidden">
-        <h1 className="text-xl font-bold">Сетлисти</h1>
-        <p role="status" className="text-sm">
-          {online ? 'У мережі' : 'Без мережі, зміни зберігаються на пристрої'}
-        </p>
+    <div className="mx-auto max-w-3xl space-y-6 px-4 pt-8 pb-6">
+      <div className="space-y-2">
+        <h1 className="text-2xl font-bold">{text.title}</h1>
+        <SyncState core={core} status={status} />
+      </div>
+      {groups.length > 1 ? (
         <label className="block text-sm">
-          Група
+          {text.group}
           <select
             className={box}
             value={groupId}
-            onChange={(event) => {
-              setGroupId(event.target.value)
-              setSelected(null)
-            }}
+            onChange={(event) => setGroupId(event.target.value)}
           >
             {groups.map((group) => (
               <option key={group.group_id} value={group.group_id}>
@@ -105,38 +146,34 @@ export default function SetlistsDevClient() {
             ))}
           </select>
         </label>
-        {groupId ? <NewSetlist core={core} groupId={groupId} onCreated={setSelected} /> : null}
-        <SetlistLinks
-          title="Майбутні"
-          setlists={upcoming}
-          selected={selected}
-          onOpen={setSelected}
-        />
-        <SetlistLinks title="Історія" setlists={past} selected={selected} onOpen={setSelected} />
-      </div>
-      {setlist ? (
-        <OpenSetlist
-          key={setlist.id}
-          core={core}
-          setlist={setlist}
-          library={library}
-          media={media}
-          members={members}
-          canWrite={canWrite}
-          online={online}
-          now={now}
-          onOpen={setSelected}
-        />
       ) : null}
-      <div className="print:hidden">
-        <SongProposals
-          proposals={proposals.filter((proposal) => proposal.group_id === groupId)}
-          canReview={canWrite}
-          online={online}
-          describe={describe}
-          onResolve={core.resolveProposal}
-        />
-      </div>
+      {groupId ? (
+        <>
+          <NewSetlist core={core} groupId={groupId} onCreated={(id) => go({ setlist: id })} />
+          {review}
+          <SetlistLinks title={text.upcoming} setlists={upcoming} linkTo={linkTo} />
+          {upcoming.length === 0 ? (
+            <p className="text-sm text-foreground/60">
+              {status.value === 'syncing' ? songCore.loading : text.empty}
+            </p>
+          ) : null}
+          <SetlistLinks title={text.past} setlists={past} linkTo={linkTo} />
+        </>
+      ) : status.value === 'syncing' ? (
+        <p className="text-sm">{songCore.loading}</p>
+      ) : (
+        <div className="space-y-2 text-sm">
+          <p>{text.noGroups}</p>
+          <Link className="underline" href="/groups">
+            {dashboard.myGroups}
+          </Link>
+        </div>
+      )}
+      {hasOldEvents ? (
+        <Link className="block text-sm underline" href="/events">
+          {text.oldEvents}
+        </Link>
+      ) : null}
     </div>
   )
 }
@@ -150,6 +187,7 @@ function NewSetlist({
   groupId: string
   onCreated: (id: string) => void
 }) {
+  const text = useLanguage().t.setlistsPage
   const [title, setTitle] = useState('')
   return (
     <form
@@ -160,22 +198,21 @@ function NewSetlist({
           group_id: groupId,
           title: title.trim(),
         })
-        setTitle('')
         onCreated(id)
       }}
     >
       <label className="flex-1">
-        Новий сетлист
+        {text.newSetlist}
         <input
           className={box}
           required
           pattern=".*\S.*"
-          placeholder="Служіння або репетиція"
+          placeholder={text.placeholder}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
       </label>
-      <button className={button}>Створити</button>
+      <button className={button}>{text.create}</button>
     </form>
   )
 }
@@ -183,31 +220,33 @@ function NewSetlist({
 function SetlistLinks({
   title,
   setlists,
-  selected,
-  onOpen,
+  linkTo,
 }: {
   title: string
   setlists: Setlist[]
-  selected: string | null
-  onOpen: (id: string) => void
+  linkTo: ReturnType<typeof useUrlParams>['linkTo']
 }) {
+  const text = useLanguage().t.setlistEditor
   const formatDate = useDate()
   if (setlists.length === 0) return null
   return (
-    <section aria-label={title} className="space-y-2 text-sm">
-      <h2 className="font-semibold">{title}</h2>
-      <ul className="flex flex-wrap gap-2">
+    <section aria-label={title} className="space-y-2">
+      <h2 className="text-sm font-semibold">{title}</h2>
+      <ul className="space-y-2">
         {setlists.map((setlist) => (
           <li key={setlist.id}>
-            <button
-              type="button"
-              className={`${button} ${setlist.id === selected ? 'border-blue-600 font-bold' : ''}`}
-              aria-pressed={setlist.id === selected}
-              onClick={() => onOpen(setlist.id)}
+            <a
+              className="flex items-center justify-between gap-3 rounded-xl border border-black/10 p-3 transition hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/5"
+              {...linkTo({ setlist: setlist.id })}
             >
-              {setlist.title}
-              {setlist.starts_at ? ` · ${formatDate(setlist.starts_at)}` : ''}
-            </button>
+              <span className="min-w-0 font-medium">{setlist.title}</span>
+              <span className="shrink-0 text-right text-xs text-foreground/60">
+                {setlist.starts_at ? (
+                  <span className="block">{formatDate(setlist.starts_at, true)}</span>
+                ) : null}
+                <span className="block">{text[setlist.status]}</span>
+              </span>
+            </a>
           </li>
         ))}
       </ul>
@@ -253,7 +292,7 @@ function OpenSetlist({
           </button>
         ))}
         {/* Звичайне посилання: лише повне відкриття дає сторінці працювати без мережі. */}
-        <a className={button} href={`/dev/stage?setlist=${setlist.id}`}>
+        <a className={button} href={`/stage?setlist=${setlist.id}`}>
           {text.stage}
         </a>
         {view === 'print' ? (

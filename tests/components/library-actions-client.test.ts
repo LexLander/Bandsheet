@@ -7,7 +7,7 @@ import userEvent from '@testing-library/user-event'
 import {
   AddToLibraryButton,
   RemoveFromLibraryButton,
-} from '@/app/(app)/library/LibraryActionsClient'
+} from '@/app/(app)/library/old/LibraryActionsClient'
 
 const refreshMock = vi.fn()
 

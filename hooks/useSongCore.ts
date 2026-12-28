@@ -7,7 +7,11 @@ import { storedUserId } from '@/lib/song-core/offlineSession'
 import { startSongCore, type SongCore, type SyncStatus } from '@/lib/song-core/sync/client'
 import { createClient } from '@/lib/supabase/client'
 
-export type Membership = { group_id: string; role: string; groups: { name: string } | null }
+export type Membership = {
+  group_id: string
+  role: string
+  groups: { name: string; is_deleted?: boolean } | null
+}
 
 async function currentUserId(supabase: ReturnType<typeof createClient>): Promise<string | null> {
   if (navigator.onLine) {
@@ -39,9 +43,10 @@ export function useSongCore() {
       setCore(started)
       const { data: rows } = await supabase
         .from('group_members')
-        .select('group_id, role, groups(name)')
+        .select('group_id, role, groups(name, is_deleted)')
         .eq('user_id', id)
-      if (active) setGroups((rows ?? []) as unknown as Membership[])
+      const all = (rows ?? []) as unknown as Membership[]
+      if (active) setGroups(all.filter((row) => !row.groups?.is_deleted))
     })()
     return () => {
       active = false

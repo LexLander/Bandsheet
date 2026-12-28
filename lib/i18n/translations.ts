@@ -16,6 +16,7 @@ type TranslationTree = {
       overview: string
       groups: string
       library: string
+      setlists: string
       events: string
       profile: string
       settings: string
@@ -61,6 +62,65 @@ type TranslationTree = {
     key: string
     noDate: string
     noVenue: string
+  }
+  songCore: {
+    signIn: string
+    loading: string
+    syncing: string
+    synced: string
+    offline: string
+    error: string
+    waiting: string
+    rejected: string
+    hide: string
+  }
+  songLibrary: {
+    title: string
+    search: string
+    show: string
+    all: string
+    personal: string
+    public: string
+    archived: string
+    empty: string
+    notFound: string
+    more: string
+    newSong: string
+    name: string
+    saveTo: string
+    create: string
+    importSongs: string
+    proposals: string
+    otherProposals: string
+    back: string
+    missing: string
+    view: string
+    edit: string
+    print: string
+    printNow: string
+    stage: string
+    exitStage: string
+    version: string
+    capo: string
+    asVersion: string
+    chords: string
+    remove: string
+    removeConfirm: string
+    oldLibrary: string
+  }
+  setlistsPage: {
+    title: string
+    group: string
+    newSetlist: string
+    placeholder: string
+    create: string
+    upcoming: string
+    past: string
+    empty: string
+    noGroups: string
+    back: string
+    missing: string
+    oldEvents: string
   }
   songEditor: {
     key: string
@@ -704,6 +764,7 @@ export const translations: Record<StaticLocale, TranslationTree> = {
         overview: 'Огляд',
         groups: 'Групи',
         library: 'Бібліотека',
+        setlists: 'Сетлисти',
         events: 'Події',
         profile: 'Профіль',
         settings: 'Налаштування сайту',
@@ -734,7 +795,7 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       concerts: 'Концерти',
       profile: 'Профіль',
       settings: 'Налаштування',
-      upcomingEvents: 'Найближчі події',
+      upcomingEvents: 'Найближчі сетлисти',
       noEvents: 'Активних подій поки немає',
       createGroup: 'Створити групу →',
       active: 'Активна',
@@ -750,6 +811,65 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       key: 'Тональність',
       noDate: 'Дата не вказана',
       noVenue: 'Місце не вказано',
+    },
+    songCore: {
+      signIn: 'Спершу увійдіть у застосунок.',
+      loading: 'Завантаження…',
+      syncing: 'Синхронізація…',
+      synced: 'Синхронізовано',
+      offline: 'Без мережі, правки зберігаються на пристрої',
+      error: 'Помилка синхронізації, буде повтор',
+      waiting: 'Чекають надсилання',
+      rejected: 'Сервер відхилив правку',
+      hide: 'Сховати',
+    },
+    songLibrary: {
+      title: 'Пісні',
+      search: 'Пошук',
+      show: 'Показати',
+      all: 'Усі пісні',
+      personal: 'Особисті',
+      public: 'Спільна бібліотека',
+      archived: 'Архів',
+      empty: 'Пісень ще немає. Створіть першу або імпортуйте готові.',
+      notFound: 'Нічого не знайдено',
+      more: 'Показати ще',
+      newSong: 'Нова пісня',
+      name: 'Назва пісні',
+      saveTo: 'Куди зберегти',
+      create: 'Створити',
+      importSongs: 'Імпорт пісень',
+      proposals: 'Є пропозиції',
+      otherProposals: 'Пропозиції щодо нових і видалених пісень',
+      back: 'До списку пісень',
+      missing: 'Пісню видалено або вона недоступна',
+      view: 'Перегляд',
+      edit: 'Правити',
+      print: 'Друк',
+      printNow: 'Друкувати',
+      stage: 'Сцена',
+      exitStage: 'Вийти',
+      version: 'Версія',
+      capo: 'Каподастр',
+      asVersion: 'як у версії',
+      chords: 'Акорди',
+      remove: 'Видалити пісню',
+      removeConfirm: 'Видалити «{title}»?',
+      oldLibrary: 'Мої пісні зі старої бібліотеки',
+    },
+    setlistsPage: {
+      title: 'Сетлисти',
+      group: 'Група',
+      newSetlist: 'Новий сетлист',
+      placeholder: 'Служіння або репетиція',
+      create: 'Створити',
+      upcoming: 'Майбутні',
+      past: 'Історія',
+      empty: 'Майбутніх сетлистів немає',
+      noGroups: 'Сетлисти створюють для групи. Спершу створіть групу або прийміть запрошення.',
+      back: 'До всіх сетлистів',
+      missing: 'Сетлист видалено або він недоступний',
+      oldEvents: 'Попередні події',
     },
     songEditor: {
       key: 'Тональність',
@@ -1397,6 +1517,7 @@ export const translations: Record<StaticLocale, TranslationTree> = {
         overview: 'Обзор',
         groups: 'Группы',
         library: 'Библиотека',
+        setlists: 'Сетлисты',
         events: 'События',
         profile: 'Профиль',
         settings: 'Настройки сайта',
@@ -1427,7 +1548,7 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       concerts: 'Концерты',
       profile: 'Профиль',
       settings: 'Настройки',
-      upcomingEvents: 'Ближайшие события',
+      upcomingEvents: 'Ближайшие сетлисты',
       noEvents: 'Активных событий пока нет',
       createGroup: 'Создать группу →',
       active: 'Активно',
@@ -1443,6 +1564,65 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       key: 'Тональность',
       noDate: 'Дата не указана',
       noVenue: 'Место не указано',
+    },
+    songCore: {
+      signIn: 'Сначала войдите в приложение.',
+      loading: 'Загрузка…',
+      syncing: 'Синхронизация…',
+      synced: 'Синхронизировано',
+      offline: 'Нет сети, правки сохраняются на устройстве',
+      error: 'Ошибка синхронизации, будет повтор',
+      waiting: 'Ждут отправки',
+      rejected: 'Сервер отклонил правку',
+      hide: 'Скрыть',
+    },
+    songLibrary: {
+      title: 'Песни',
+      search: 'Поиск',
+      show: 'Показать',
+      all: 'Все песни',
+      personal: 'Личные',
+      public: 'Общая библиотека',
+      archived: 'Архив',
+      empty: 'Песен пока нет. Создайте первую или импортируйте готовые.',
+      notFound: 'Ничего не найдено',
+      more: 'Показать ещё',
+      newSong: 'Новая песня',
+      name: 'Название песни',
+      saveTo: 'Куда сохранить',
+      create: 'Создать',
+      importSongs: 'Импорт песен',
+      proposals: 'Есть предложения',
+      otherProposals: 'Предложения по новым и удалённым песням',
+      back: 'К списку песен',
+      missing: 'Песня удалена или недоступна',
+      view: 'Просмотр',
+      edit: 'Править',
+      print: 'Печать',
+      printNow: 'Печатать',
+      stage: 'Сцена',
+      exitStage: 'Выйти',
+      version: 'Версия',
+      capo: 'Каподастр',
+      asVersion: 'как в версии',
+      chords: 'Аккорды',
+      remove: 'Удалить песню',
+      removeConfirm: 'Удалить «{title}»?',
+      oldLibrary: 'Мои песни из старой библиотеки',
+    },
+    setlistsPage: {
+      title: 'Сетлисты',
+      group: 'Группа',
+      newSetlist: 'Новый сетлист',
+      placeholder: 'Служение или репетиция',
+      create: 'Создать',
+      upcoming: 'Будущие',
+      past: 'История',
+      empty: 'Будущих сетлистов нет',
+      noGroups: 'Сетлисты создают для группы. Сначала создайте группу или примите приглашение.',
+      back: 'Ко всем сетлистам',
+      missing: 'Сетлист удалён или недоступен',
+      oldEvents: 'Прежние события',
     },
     songEditor: {
       key: 'Тональность',
@@ -2091,6 +2271,7 @@ export const translations: Record<StaticLocale, TranslationTree> = {
         overview: 'Overview',
         groups: 'Groups',
         library: 'Library',
+        setlists: 'Setlists',
         events: 'Events',
         profile: 'Profile',
         settings: 'Site settings',
@@ -2121,7 +2302,7 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       concerts: 'Concerts',
       profile: 'Profile',
       settings: 'Settings',
-      upcomingEvents: 'Upcoming events',
+      upcomingEvents: 'Upcoming setlists',
       noEvents: 'No active events yet',
       createGroup: 'Create a group →',
       active: 'Active',
@@ -2137,6 +2318,65 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       key: 'Key',
       noDate: 'Date not set',
       noVenue: 'Venue not set',
+    },
+    songCore: {
+      signIn: 'Please sign in first.',
+      loading: 'Loading…',
+      syncing: 'Syncing…',
+      synced: 'Synced',
+      offline: 'Offline, changes are kept on this device',
+      error: 'Sync failed, will retry',
+      waiting: 'Waiting to be sent',
+      rejected: 'The server rejected a change',
+      hide: 'Hide',
+    },
+    songLibrary: {
+      title: 'Songs',
+      search: 'Search',
+      show: 'Show',
+      all: 'All songs',
+      personal: 'Personal',
+      public: 'Shared library',
+      archived: 'Archive',
+      empty: 'No songs yet. Create the first one or import some.',
+      notFound: 'Nothing found',
+      more: 'Show more',
+      newSong: 'New song',
+      name: 'Song title',
+      saveTo: 'Save to',
+      create: 'Create',
+      importSongs: 'Import songs',
+      proposals: 'Has suggestions',
+      otherProposals: 'Suggestions for new and deleted songs',
+      back: 'Back to songs',
+      missing: 'This song was deleted or is not available',
+      view: 'View',
+      edit: 'Edit',
+      print: 'Print',
+      printNow: 'Print now',
+      stage: 'Stage',
+      exitStage: 'Exit',
+      version: 'Version',
+      capo: 'Capo',
+      asVersion: 'as in the version',
+      chords: 'Chords',
+      remove: 'Delete song',
+      removeConfirm: 'Delete “{title}”?',
+      oldLibrary: 'My songs from the old library',
+    },
+    setlistsPage: {
+      title: 'Setlists',
+      group: 'Group',
+      newSetlist: 'New setlist',
+      placeholder: 'Service or rehearsal',
+      create: 'Create',
+      upcoming: 'Upcoming',
+      past: 'History',
+      empty: 'No upcoming setlists',
+      noGroups: 'Setlists belong to a group. Create a group or accept an invitation first.',
+      back: 'Back to all setlists',
+      missing: 'This setlist was deleted or is not available',
+      oldEvents: 'Earlier events',
     },
     songEditor: {
       key: 'Key',

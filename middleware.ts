@@ -1,7 +1,16 @@
 import { updateSession } from '@/lib/supabase/middleware'
 import { NextResponse, type NextRequest } from 'next/server'
 
-const protectedAppPrefixes = ['/dashboard', '/library', '/events', '/groups', '/profile', '/admin']
+const protectedAppPrefixes = [
+  '/dashboard',
+  '/library',
+  '/setlists',
+  '/stage',
+  '/events',
+  '/groups',
+  '/profile',
+  '/admin',
+]
 const authPrefixes = [
   '/auth',
   '/login',

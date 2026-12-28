@@ -67,8 +67,28 @@ describe('supabase middleware auth flow', () => {
     const response = await updateSession(request)
 
     expect(response.status).toBe(307)
-    expect(response.headers.get('location')).toBe('https://bandsheet.vercel.app/login?next=%2Flibrary%3Fq%3Dworship')
+    expect(response.headers.get('location')).toBe(
+      'https://bandsheet.vercel.app/login?next=%2Flibrary%3Fq%3Dworship'
+    )
   })
+
+  it.each(['/setlists?setlist=1', '/stage?setlist=1'])(
+    'requires sign-in for %s and keeps admins out',
+    async (path) => {
+      const request = () => new NextRequest(`https://bandsheet.vercel.app${path}`)
+      createServerClientMock.mockReturnValue(makeSupabaseMock())
+      const guest = await updateSession(request())
+      expect(guest.headers.get('location')).toBe(
+        `https://bandsheet.vercel.app/login?next=${encodeURIComponent(path)}`
+      )
+
+      createServerClientMock.mockReturnValue(
+        makeSupabaseMock({ user: { id: 'a' }, profile: { platform_role: 'admin' } })
+      )
+      const admin = await updateSession(request())
+      expect(admin.headers.get('location')).toBe('https://bandsheet.vercel.app/admin')
+    }
+  )
 
   it('signs out blocked users and redirects to blocked login state', async () => {
     const supabase = makeSupabaseMock({
@@ -82,14 +102,18 @@ describe('supabase middleware auth flow', () => {
 
     expect(supabase.signOut).toHaveBeenCalled()
     expect(response.status).toBe(307)
-    expect(response.headers.get('location')).toBe('https://bandsheet.vercel.app/login?reason=blocked')
+    expect(response.headers.get('location')).toBe(
+      'https://bandsheet.vercel.app/login?reason=blocked'
+    )
   })
 
   it('redirects signed in admins away from login page to admin dashboard', async () => {
-    createServerClientMock.mockReturnValue(makeSupabaseMock({
-      user: { id: 'admin-1' },
-      profile: { platform_role: 'admin', is_blocked: false, is_blacklisted: false },
-    }))
+    createServerClientMock.mockReturnValue(
+      makeSupabaseMock({
+        user: { id: 'admin-1' },
+        profile: { platform_role: 'admin', is_blocked: false, is_blacklisted: false },
+      })
+    )
 
     const request = new NextRequest('https://bandsheet.vercel.app/login')
     const response = await updateSession(request)

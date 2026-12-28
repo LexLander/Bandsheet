@@ -1,14 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-export type GroupPreview = { id: string; name: string; avatar_url?: string | null; is_deleted?: boolean }
-type GroupMemberJoinRow = { groups: GroupPreview | GroupPreview[] | null; role?: string }
-
-export type UpcomingEvent = {
+export type GroupPreview = {
   id: string
   name: string
-  date: string | null
-  status: string
+  avatar_url?: string | null
+  is_deleted?: boolean
 }
+type GroupMemberJoinRow = { groups: GroupPreview | GroupPreview[] | null; role?: string }
 
 // Получение групп пользователя через membership-таблицу.
 // Вынесено отдельно, чтобы страницы не дублировали один и тот же map/filter-код.
@@ -16,7 +14,15 @@ export async function fetchUserGroupsByMembership(
   supabase: SupabaseClient,
   userId: string,
   options?: { limit?: number; includeDeleted?: boolean }
-): Promise<Array<{ id: string; name: string; avatar_url?: string | null; is_deleted?: boolean; role?: string }>> {
+): Promise<
+  Array<{
+    id: string
+    name: string
+    avatar_url?: string | null
+    is_deleted?: boolean
+    role?: string
+  }>
+> {
   let query = supabase
     .from('group_members')
     .select('role, groups(id, name, avatar_url, is_deleted)')
@@ -43,23 +49,38 @@ export async function fetchUserGroupsByMembership(
         role: row.role,
       }
     })
-    .filter(Boolean) as Array<{ id: string; name: string; avatar_url?: string | null; is_deleted?: boolean; role?: string }>
+    .filter(Boolean) as Array<{
+    id: string
+    name: string
+    avatar_url?: string | null
+    is_deleted?: boolean
+    role?: string
+  }>
 }
 
-export async function fetchUpcomingEventsForGroups(
-  supabase: SupabaseClient,
-  groupIds: string[],
-  limit = 3
-): Promise<UpcomingEvent[]> {
-  if (!groupIds.length) return []
+export type UpcomingSetlist = {
+  id: string
+  title: string
+  starts_at: string
+  status: 'draft' | 'ready'
+  groups: { name: string } | null
+}
 
+/** Найближчі сетлисти груп користувача; які групи видно, визначає RLS. */
+export async function fetchUpcomingSetlists(
+  supabase: SupabaseClient,
+  now: Date,
+  limit = 3
+): Promise<UpcomingSetlist[]> {
   const { data } = await supabase
-    .from('events')
-    .select('id, name, date, status')
-    .in('group_id', groupIds)
-    .eq('status', 'active')
-    .order('date', { ascending: true })
+    .from('core_setlists')
+    .select('id, title, starts_at, status, groups!inner(name)')
+    .is('deleted_at', null)
+    .eq('groups.is_deleted', false)
+    .in('status', ['draft', 'ready'])
+    .gte('starts_at', now.toISOString())
+    .order('starts_at', { ascending: true })
     .limit(limit)
 
-  return (data ?? []) as UpcomingEvent[]
+  return (data ?? []) as unknown as UpcomingSetlist[]
 }
