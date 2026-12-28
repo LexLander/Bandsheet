@@ -18,7 +18,9 @@ import {
 import type { Song, SongVersion } from '@/lib/song-core/model'
 import type { SongCoreRepository } from '@/lib/song-core/store/repository'
 
-type Edits = Partial<Pick<ImportedSong, 'title' | 'language' | 'key' | 'chordpro'>>
+type Edits = Partial<
+  Pick<ImportedSong, 'title' | 'authors' | 'language' | 'key' | 'time' | 'chordpro'>
+>
 type Draft = {
   id: string
   source: string
@@ -208,8 +210,9 @@ export default function SongImport({ repository, userId, songs, versions, groups
         {labels.addText}
       </button>
       <SongUrlImport
-        onSong={({ title, text: source }) => {
-          setDrafts((all) => [...all, { ...newDraft(source), edits: title ? { title } : {} }])
+        onSong={({ title, authors, text: source }) => {
+          const edits = { authors, ...(title ? { title } : {}) }
+          setDrafts((all) => [...all, { ...newDraft(source), edits }])
           setMessage(null)
         }}
       />
@@ -344,6 +347,10 @@ function DraftCard({
           {labels.authors}: {song.authors.join(', ')}
         </p>
       ) : null}
+      {song.tempo || song.time ? (
+        <p>{[song.tempo && `${song.tempo} BPM`, song.time].filter(Boolean).join(' · ')}</p>
+      ) : null}
+      <TimeChoice draft={draft} onChoose={(time) => edit({ time })} />
       {song.key ? null : (
         <p>
           {song.suggestedKey ? (
@@ -432,6 +439,29 @@ function DraftCard({
       <button type="button" className={button} onClick={() => onDrop(draft.id)}>
         {labels.remove}
       </button>
+    </fieldset>
+  )
+}
+
+/** У тексті вказано два розміри: показуємо обидва. */
+function TimeChoice({ draft, onChoose }: { draft: Draft; onChoose: (time: string) => void }) {
+  const labels = useLanguage().t.songImport
+  const { time, otherTime } = useMemo(() => importSong(draft.source), [draft.source])
+  if (!time || !otherTime) return null
+  return (
+    <fieldset className="flex flex-wrap gap-3">
+      <legend>{labels.timeConflict}</legend>
+      {[time, otherTime].map((value) => (
+        <label key={value} className="flex items-center gap-2">
+          <input
+            type="radio"
+            name={`time-${draft.id}`}
+            checked={(draft.edits.time ?? time) === value}
+            onChange={() => onChoose(value)}
+          />
+          {value}
+        </label>
+      ))}
     </fieldset>
   )
 }

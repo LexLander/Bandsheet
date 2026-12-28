@@ -21,6 +21,8 @@ export type ImportedSong = {
   key: string | null
   tempo: number | null
   time: string | null
+  /** У тексті вказано два різні розміри: який правильний, вирішує людина. */
+  otherTime: string | null
   capo: number | null
   /** Акорди у файлі — аплікатура з каподастром; тут їх уже перераховано у звучання. */
   capoShapes: boolean
@@ -172,6 +174,7 @@ export function importSong(source: string, options: ImportOptions = {}): Importe
     key: key && !capo && isValidKey(key) ? key : null,
     tempo: meta.tempo ?? null,
     time: meta.time ?? null,
+    otherTime: meta.otherTime ?? null,
     capo,
     capoShapes,
     suggestedKey,

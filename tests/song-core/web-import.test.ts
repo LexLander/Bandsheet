@@ -35,7 +35,7 @@ F       G      Am
 describe('readWebSong', () => {
   it('reads <pre> and takes the title from the heading', () => {
     const html = page(`<h1>Тихий ранок (аккорды)</h1><p>Додано вчора</p><pre>${over}</pre>`)
-    expect(readWebSong(html)).toEqual({ title: 'Тихий ранок (аккорды)', text: over })
+    expect(readWebSong(html)).toEqual({ title: 'Тихий ранок (аккорды)', authors: [], text: over })
     expect(chordpro(html)).toBe(expected)
   })
 
@@ -66,30 +66,44 @@ describe('readWebSong', () => {
     expect(chordpro(html)).toContain('Співай')
   })
 
-  it('reads holychords markup: sections, tempo, repeats and German notation', () => {
-    const chord = (name: string) =>
-      `<a class="tooltip"><span class="c" data-chord="${name}">${name}</span></a>`
-    const over = (line: string) =>
-      `<span class="chopds">${line.replace(/[A-H]#?m?/g, (name) => chord(name))}</span>`
-    const text = (line: string) => `<span class="text">${line}</span>`
-    const block = (type: string, label: string, ...lines: string[]) =>
-      `<div class="blocks sct-${type}"><b class="videlit_line">${label}</b>\n${lines.join('\n')}\n</div>`
-    const song = [
-      block('intro', 'Intro: (bpm 140, 3/4)', over('H - G#m - E')),
-      block('verse', '1 куплет:', over('H       E'), text('Ранок над полем встає')),
-      block('chorus', 'Приспів:', over('E      H'), text('Світло прийшло')),
-      block('verse', '2 куплет:', text('Вечір над лісом іде')),
-      block('chorus', 'Приспів: (2Х)'),
-      block('interlude', 'Interlude 2: (breakdown)', over('E - H')),
-      block('bridge', 'Брідж: (2X, 2 all-in)', over('G#m    E'), text('Знову світає')),
-      block('tag', 'Tag:', over('E     H'), text('Вранці')),
-    ].join('')
-    const html = page(`<h1>Ранок</h1><pre id="music_text" class="H" itemprop="lyrics">${song}</pre>
-      <p>Коментарі</p><pre id="music_text">${song}</pre>`)
-    const imported = importSong(readWebSong(html)!.text)
-    expect(imported).toMatchObject({ tempo: 140, time: '3/4', key: null, suggestedKey: 'B' })
-    expect(imported.unknownChords).toEqual([])
-    expect(imported.chordpro.replace(/\n+/g, '\n').split('\n')).toEqual([
+  // Будова справжньої сторінки holychords, слова вигадано.
+  const chords = (line: string) =>
+    `<span class="chopds">${line.replace(
+      /[A-H]#?m?/g,
+      (name) => `<a class="tooltip"><span class="c" data-chord="${name}">${name}</span></a>`
+    )}</span>`
+  const words = (line: string) => `<span class="text">${line}</span>`
+  const block = (type: string, label: string, ...lines: string[]) =>
+    `<div class="blocks sct-${type}"><b class="videlit_line">${label}</b><b class="copy-block"><svg><title>C</title></svg></b>\n${[...lines, '<span class="chopds"></span>'].join('\n')}</div>`
+  const holychords = page(
+    `<h1><a href="/">HolyChords</a></h1>
+      <h2 class="t-worship-leader__marquee__headline mb-0">Новий ранок <span class="d-none">акорди</span></h2>
+      <h5><a href="https://holychords.pro/artist/1">Гурт<span title="Підтверджений"></span></a></h5>
+      <pre class="d-none info_song">Новий ранок Гурт</pre>
+      <span class="tonality"><select><option value="A">A</option>
+        <option value="H" selected="">H (Original)</option></select></span>
+      <div id="metronom" data-bpm="140" data-ts="4/4"></div>
+      <pre id="music_text" class="H" itemprop="lyrics"><span class="st-start"></span>${[
+        block('intro', 'Intro: (bpm 140, 3/4)', chords('H - G#m - E')),
+        block('verse', '1 куплет:', chords('H       E'), words('Ранок над полем встає ')),
+        block('chorus', 'Приспів:', chords('E      H'), words('Світло прийшло')),
+        block('verse', '2 куплет:', words('Вечір над лісом іде')),
+        block('chorus', 'Приспів: (2Х)'),
+        block('tag', 'Interlude 2: (breakdown)', chords('E - H')),
+        block('bridge', 'Брідж: (2X, 2 all-in)', chords('  G#m    E'), words('Знову світає')),
+        block('chorus', 'Приспів: (2Х, 1  breakdown, 2  all-in)'),
+      ].join('\n')}<div class="autoScroll">Швидкість <b>A</b></div></pre>
+      <script>// <pre id="music_text">Am C G</pre></script>`,
+    '<title>Гурт Новий ранок | аккорды и слова | HolyChords</title>'
+  )
+
+  it('reads a holychords page', () => {
+    const web = readWebSong(holychords)!
+    expect(web).toMatchObject({ title: 'Новий ранок', authors: ['Гурт'] })
+    const song = importSong(web.text)
+    expect(song).toMatchObject({ key: 'B', tempo: 140, time: '3/4', otherTime: '4/4' })
+    expect(song.unknownChords).toEqual([])
+    expect(song.chordpro.replace(/\n+/g, '\n').split('\n')).toEqual([
       '{comment: Intro}',
       '[B] [G#m] [E]',
       '{comment: 1 куплет}',
@@ -102,11 +116,10 @@ describe('readWebSong', () => {
       '{comment: Interlude 2 (breakdown)}',
       '[E] [B]',
       '{comment: Брідж (2X, 2 all-in)}',
-      '[G#m]Знову [E]світає',
-      '{comment: Tag}',
-      '[E]Вранці [B]',
+      '[G#m]Знову сві[E]тає',
+      '{comment: Приспів (2Х, 1 breakdown, 2 all-in)}',
     ])
-    expect(deriveVersionFields(imported.chordpro).arrangement).toEqual([
+    expect(deriveVersionFields(song.chordpro).arrangement).toEqual([
       'I',
       'V1',
       'C',
@@ -114,8 +127,13 @@ describe('readWebSong', () => {
       'C',
       'Inst2',
       'B',
-      'X',
+      'C',
     ])
+  })
+
+  it('does not take the site logo for a title', () => {
+    const html = holychords.replace(/<h2[\s\S]*?<\/h2>/, '')
+    expect(readWebSong(html)).toMatchObject({ title: 'Гурт Новий ранок', authors: [] })
   })
 
   it('falls back to the page title without the site name', () => {

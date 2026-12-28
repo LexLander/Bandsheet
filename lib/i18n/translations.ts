@@ -115,6 +115,7 @@ type TranslationTree = {
     keyUnconfirmed: string
     flatB: string
     capoShapes: string
+    timeConflict: string
     unknown: string
     text: string
     duplicateTitle: string
@@ -803,6 +804,7 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       keyUnconfirmed: 'Тональність не підтверджено, її можна вказати пізніше',
       flatB: 'B у цьому файлі означає сі-бемоль (німецький запис)',
       capoShapes: 'Акорди записано для каподастра на {capo} ладу, перерахувати у звучання',
+      timeConflict: 'У тексті вказано два розміри. Який правильний?',
       unknown: 'Невідомі акорди',
       text: 'Текст ChordPro',
       duplicateTitle: 'Вже є пісня з такою назвою: «{title}»',
@@ -1495,6 +1497,7 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       keyUnconfirmed: 'Тональность не подтверждена, её можно указать позже',
       flatB: 'B в этом файле означает си-бемоль (немецкая запись)',
       capoShapes: 'Аккорды записаны для каподастра на {capo} ладу, пересчитать в звучание',
+      timeConflict: 'В тексте указаны два размера. Какой правильный?',
       unknown: 'Неизвестные аккорды',
       text: 'Текст ChordPro',
       duplicateTitle: 'Уже есть песня с таким названием: «{title}»',
@@ -2188,6 +2191,7 @@ export const translations: Record<StaticLocale, TranslationTree> = {
       keyUnconfirmed: 'The key is not confirmed; you can set it later',
       flatB: 'B in this file means B flat (German notation)',
       capoShapes: 'Chords are written for capo {capo}; convert them to sounding pitch',
+      timeConflict: 'Two time signatures are given. Which one is right?',
       unknown: 'Unknown chords',
       text: 'ChordPro text',
       duplicateTitle: 'A song with this title already exists: “{title}”',

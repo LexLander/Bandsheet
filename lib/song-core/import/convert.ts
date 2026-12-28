@@ -10,6 +10,8 @@ export type ImportMeta = {
   key?: string
   tempo?: number
   time?: string
+  /** Інший розмір, указаний у тому самому тексті. */
+  otherTime?: string
   capo?: number
 }
 
@@ -29,8 +31,10 @@ function readMeta(line: string, meta: ImportMeta): boolean {
       const key = chordsOf(value)?.[0]
       if (!key || !isValidKey(key)) return false
       meta.key ??= key
-    } else if (name === 'time') meta.time ??= value
-    else if (name === 'tempo') meta.tempo ??= Number(value)
+    } else if (name === 'time') {
+      meta.time ??= value
+      if (value !== meta.time) meta.otherTime ??= value
+    } else if (name === 'tempo') meta.tempo ??= Number(value)
     else if (name === 'capo') meta.capo ??= Number(value)
     return true
   }
@@ -64,7 +68,7 @@ function readNote(name: string, rest: string, meta: ImportMeta): string | null {
   if (note === undefined || parseChordLine(rest)) return null
   const left = note
     .split(',')
-    .map((part) => part.trim())
+    .map((part) => part.replace(/\s+/g, ' ').trim())
     .filter((part) => part && !readMeta(part, meta) && !readMeta(`time ${part}`, meta))
   const full = left.length > 0 ? `${name} (${left.join(', ')})` : name
   return parseHeading(full) ? full : null

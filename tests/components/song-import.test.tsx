@@ -83,6 +83,20 @@ describe('SongImport', () => {
     )
   })
 
+  it('asks which of two time signatures is right', async () => {
+    const { create, user, add } = setup()
+    await add('Intro: (bpm 140, 3/4)\nC G\n\nTime: 4/4')
+    await user.type(screen.getByLabelText(/^Назва/), 'Ранок')
+    expect(screen.getByRole('radio', { name: '3/4' })).toBeChecked()
+    await user.click(screen.getByRole('radio', { name: '4/4' }))
+    expect(screen.getByText('140 BPM · 4/4')).toBeVisible()
+    await user.click(save(1))
+    expect(create).toHaveBeenCalledWith(
+      'song',
+      expect.objectContaining({ tempo_bpm: 140, time_signature: '4/4' })
+    )
+  })
+
   it('attaches a copy to a song from the same batch', async () => {
     const { create, user, add } = setup()
     await add(text)
@@ -124,7 +138,9 @@ describe('import by link', () => {
   const link = 'Посилання на сторінку пісні'
 
   it('adds the page as a draft to check, without saving', async () => {
-    const request = vi.fn().mockResolvedValue(Response.json({ title: 'Вечір', text }))
+    const request = vi
+      .fn()
+      .mockResolvedValue(Response.json({ title: 'Вечір', authors: ['Гурт'], text }))
     vi.stubGlobal('fetch', request)
     const { user, create } = setup()
     await user.type(screen.getByLabelText(link), 'holychords.pro/1{Enter}')
@@ -132,7 +148,10 @@ describe('import by link', () => {
     expect(request.mock.calls[0][1].body).toBe('{"url":"https://holychords.pro/1"}')
     expect(create).not.toHaveBeenCalled()
     await user.click(save(1))
-    expect(create.mock.calls[0]).toEqual(['song', expect.objectContaining({ title: 'Вечір' })])
+    expect(create.mock.calls[0]).toEqual([
+      'song',
+      expect.objectContaining({ title: 'Вечір', authors: ['Гурт'] }),
+    ])
   })
 
   it('explains an unsupported site and a free plan', async () => {

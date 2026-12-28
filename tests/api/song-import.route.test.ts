@@ -48,7 +48,10 @@ describe('POST /api/song-import', () => {
     request.mockResolvedValueOnce(
       new Response('<h1>Ранок</h1><pre>Am\nТихий ранок</pre>', { headers })
     )
-    expect(await post({ url })).toEqual([200, { title: 'Ранок', text: 'Am\nТихий ранок' }])
+    expect(await post({ url })).toEqual([
+      200,
+      { title: 'Ранок', authors: [], text: 'Am\nТихий ранок' },
+    ])
     request.mockResolvedValueOnce(new Response('<p>Новини</p>', { headers }))
     expect(await post({ url })).toEqual([422, { error: 'no_song' }])
     request.mockResolvedValueOnce(new Response('', { status: 404 }))
